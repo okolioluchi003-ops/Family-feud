@@ -9,7 +9,8 @@
 body{background:radial-gradient(circle at top,#1b3b8c,#081026 85%);color:#fff;min-height:100vh;padding:12px;display:flex;justify-content:center}
 .app{width:100%;max-width:560px;background:rgba(11,23,58,.95);border:3px solid #f5b800;border-radius:16px;padding:16px;box-shadow:0 0 24px rgba(245,184,0,.3)}
 h1{color:#ffd700;font-size:1.35rem;text-align:center;text-transform:uppercase;margin-bottom:4px}
-.sub{color:#a9c4ff;font-size:.85rem;text-align:center;margin-bottom:14px}
+.sub{color:#a9c4ff;font-size:.85rem;text-align:center;margin-bottom:12px}
+.badge{background:#dc2626;color:#fff;font-weight:800;font-size:.75rem;padding:4px 10px;border-radius:20px;display:inline-block;margin-bottom:8px;letter-spacing:1px}
 .hidden{display:none!important}
 .btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;font-size:1rem;cursor:pointer;margin-bottom:10px;touch-action:manipulation}
 .btn:active{transform:scale(.98)}
@@ -22,7 +23,7 @@ h1{color:#ffd700;font-size:1.35rem;text-align:center;text-transform:uppercase;ma
 .gray{background:#334155;color:#fff}
 .card{background:#091538;border:2px solid #2563eb;border-radius:12px;padding:12px;margin-bottom:12px}
 .room-code{font-size:2rem;font-weight:900;letter-spacing:6px;color:#ffd700;text-align:center;margin:6px 0}
-.status{font-size:.85rem;text-align:center;padding:6px;border-radius:8px;background:#0f2359;margin-bottom:10px;color:#93c5fd}
+.status{font-size:.85rem;text-align:center;padding:8px;border-radius:8px;background:#0f2359;margin-bottom:10px;color:#93c5fd;font-weight:700}
 input{width:100%;padding:12px;border-radius:10px;border:2px solid #3b82f6;background:#060e24;color:#fff;font-size:1rem;font-weight:700;margin-bottom:10px;text-align:center}
 .slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .slot{background:#0f2359;border:1px solid #3b82f6;border-radius:8px;padding:8px;font-size:.85rem;display:flex;justify-content:space-between;align-items:center}
@@ -45,6 +46,7 @@ input{width:100%;padding:12px;border-radius:10px;border:2px solid #3b82f6;backgr
 <body>
 <div id="xOverlay">X</div>
 <div class="app">
+  <div style="text-align:center"></div>
   <h1>Jerome Okoli Family Feud</h1>
   <div class="sub">Season 1 • 20 Rounds • 1 Host + 6 Family Players</div>
 
@@ -61,7 +63,7 @@ input{width:100%;padding:12px;border-radius:10px;border:2px solid #3b82f6;backgr
     <div class="card">
       <div style="text-align:center;font-size:.85rem;color:#93c5fd">SHARE THIS ROOM CODE WITH FAMILY</div>
       <div class="room-code" id="hostRoomCode">----</div>
-      <div class="status" id="hostNetStatus">⏳ Connecting room...</div>
+      <div class="status" id="hostNetStatus">⏳ Connecting to fast cloud relay...</div>
       <button type="button" class="btn green" id="btnCopyInvite">📋 Copy WhatsApp Invite Message</button>
     </div>
     <div class="card">
@@ -69,7 +71,7 @@ input{width:100%;padding:12px;border-radius:10px;border:2px solid #3b82f6;backgr
       <div class="slots" id="hostSlots"></div>
       <button type="button" class="btn gray" id="btnAddDummy">🧪 Add Solo Test Player (Preview)</button>
     </div>
-    <button type="button" class="btn gold" id="btnStartGame">🚀 Start Round 1 of 20</button>
+    <button type="button" class="btn gold" id="btnStartGame">🚀 Start Round 1 of 7021</button>
     <button type="button" class="btn gray" id="btnHostBack">⬅ Back</button>
   </div>
 
@@ -79,8 +81,8 @@ input{width:100%;padding:12px;border-radius:10px;border:2px solid #3b82f6;backgr
       <label style="display:block;font-size:.85rem;margin-bottom:4px;color:#93c5fd">1. Enter 4-Letter Room Code</label>
       <input id="inpRoom" maxlength="4" placeholder="ABCD" style="text-transform:uppercase">
       <label style="display:block;font-size:.85rem;margin-bottom:4px;color:#93c5fd">2. Enter Your Nickname</label>
-      <input id="inpNick" maxlength="16" placeholder="e.g. Chidi, Ada, Uncle Joe">
-      <div class="status" id="joinStatus">Ready to connect</div>
+      <input id="inpNick" maxlength="16" placeholder="e.g. Mom, Dad, Chidi, Ada">
+      <div class="status" id="joinStatus">Ready to connect on any mobile network</div>
       <button type="button" class="btn green" id="btnConnect">✅ Join Family Room</button>
     </div>
     <button type="button" class="btn gray" id="btnJoinBack">⬅ Back</button>
@@ -89,18 +91,18 @@ input{width:100%;padding:12px;border-radius:10px;border:2px solid #3b82f6;backgr
   <!-- PLAYER WAITING ROOM -->
   <div id="scrPlayerWait" class="hidden">
     <div class="card" style="text-align:center">
-      <div style="color:#ffd700;font-weight:800;font-size:1.1rem">Connected to Room <span id="waitRoomLbl"></span>!</div>
+      <div style="color:#4ade80;font-weight:800;font-size:1.1rem">🟢 Connected to Room <span id="waitRoomLbl"></span>!</div>
       <p style="margin:8px 0;font-size:.9rem;color:#cbd5e1">Your Nickname: <strong id="waitNickLbl" style="color:#ffd700"></strong></p>
       <input id="inpEditNick" maxlength="16" placeholder="Change nickname anytime">
       <button type="button" class="btn blue" id="btnUpdateNick">✏️ Update Nickname</button>
-      <div class="status">Waiting for Host to start Round 1...</div>
+      <div class="status" id="waitStatus">⏳ Syncing with Host...</div>
     </div>
   </div>
 
-  <!-- LIVE GAME SCREEN (HOST & PLAYERS) -->
+  <!-- LIVE GAME SCREEN -->
   <div id="scrGame" class="hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800;font-size:.9rem">
-      <span style="color:#ffd700" id="roundLbl">ROUND 1 / 20</span>
+      <span style="color:#ffd700" id="roundLbl">ROUND 1 / 7021</span>
       <span style="color:#4ade80" id="potLbl">POT: 0</span>
     </div>
 
@@ -111,10 +113,8 @@ input{width:100%;padding:12px;border-radius:10px;border:2px solid #3b82f6;backgr
     <div class="q-box" id="qText">Loading question...</div>
     <div id="boardArea"></div>
 
-    <!-- ACTIVE BUZZER / TURN STATUS -->
     <div id="turnBanner" class="banner hidden"></div>
 
-    <!-- PLAYER CONTROLS -->
     <div id="playerControls" class="hidden">
       <button type="button" class="btn red buzzer" id="btnBuzz">🔔 BUZZ IN!</button>
       <div id="answerForm" class="hidden">
@@ -124,7 +124,6 @@ input{width:100%;padding:12px;border-radius:10px;border:2px solid #3b82f6;backgr
       </div>
     </div>
 
-    <!-- HOST CONTROLS -->
     <div id="hostControls" class="hidden card">
       <div style="font-size:.8rem;color:#ffd700;font-weight:800;margin-bottom:6px">HOST CONTROLS (Tap any answer above to reveal)</div>
       <div class="grid2">
@@ -135,7 +134,6 @@ input{width:100%;padding:12px;border-radius:10px;border:2px solid #3b82f6;backgr
       </div>
     </div>
 
-    <!-- LEADERBOARD -->
     <div class="card">
       <div style="font-weight:800;color:#ffd700;font-size:.9rem;margin-bottom:6px">FAMILY SCOREBOARD (✅ = Used Turn This Round)</div>
       <div class="slots" id="scoreBoard"></div>
@@ -144,35 +142,15 @@ input{width:100%;padding:12px;border-radius:10px;border:2px solid #3b82f6;backgr
 
   <!-- FINAL WINNER SCREEN -->
   <div id="scrWinner" class="hidden card" style="text-align:center">
-    <h2 style="color:#ffd700;margin-bottom:8px">🏆 SEASON 1 CHAMPION! 🏆</h2>
+    <h2 style="color:#ffd700;margin-bottom:8px">🏆 CHAMPION! 🏆</h2>
     <div id="winnerList" style="margin-bottom:14px"></div>
     <button type="button" class="btn gold" onclick="location.reload()">🔄 Play Again</button>
   </div>
 </div>
 
 <script>
-const ROUNDS = [
-  {q:"Name a food you always find at a Nigerian family party!",a:[{t:"JOLLOF RICE",p:42,k:["JOLLOF"]},{t:"SMALL CHOPS",p:24,k:["CHOPS","SAMOSA","PUFF"]},{t:"FRIED CHICKEN",p:16,k:["CHICKEN","MEAT"]},{t:"SALAD",p:11,k:["COLESLAW"]},{t:"MOI MOI",p:7,k:["MOIMOI"]}]},
-  {q:"Name something people blame when NEPA takes the light!",a:[{t:"RAIN / STORM",p:38,k:["RAIN","STORM","WIND"]},{t:"TRANSFORMER",p:25,k:["FUSE","POLE"]},{t:"NEIGHBOR",p:18,k:["NEIGHBOUR","AC"]},{t:"GOVERNMENT",p:12,k:["DISCO","EKEDC","IKEDC"]},{t:"UNPAID BILL",p:7,k:["BILL","METER"]}]},
-  {q:"Name something kept inside a butter container in a Nigerian fridge!",a:[{t:"SOUP",p:46,k:["EGUSI","OKRO","ONUGBU"]},{t:"STEW",p:24,k:["TOMATO"]},{t:"BLENDED PEPPER",p:15,k:["PEPPER"]},{t:"LEFTOVER BEANS",p:9,k:["BEANS","RICE"]},{t:"MEAT / FISH",p:6,k:["MEAT","FISH"]}]},
-  {q:"Name a soup you see at a Nigerian Anambra traditional wedding!",a:[{t:"OFE ONUGBU",p:48,k:["ONUGBU","OFEONUGBU","BITTERLEAF"]},{t:"OFE NSALA",p:22,k:["NSALA","WHITE"]},{t:"OFE OHA",p:15,k:["OHA","ORA"]},{t:"EGUSI SOUP",p:9,k:["EGUSI"]},{t:"OGBONO SOUP",p:6,k:["OGBONO"]}]},
-  {q:"Name something every Nigerian mom keeps inside her handbag!",a:[{t:"MINTS / SWEETS",p:35,k:["MINT","SWEET","CANDY"]},{t:"TISSUE / HANKY",p:26,k:["TISSUE","HANDKERCHIEF"]},{t:"PHONE",p:18,k:["MOBILE"]},{t:"CASH / ENVELOPE",p:13,k:["MONEY","CASH","NAIRA"]},{t:"PEN",p:8,k:["BIRO"]}]},
-  {q:"Name a career Nigerian parents always want for their children!",a:[{t:"DOCTOR",p:48,k:["MEDICINE","SURGEON"]},{t:"ENGINEER",p:22,k:["ENGINEERING"]},{t:"LAWYER",p:16,k:["LAW","BARRISTER"]},{t:"ACCOUNTANT",p:8,k:["BANKER","ACCOUNTING"]},{t:"PHARMACIST",p:6,k:["PHARMACY","NURSE"]}]},
-  {q:"Name a snack or drink people buy in Lagos traffic!",a:[{t:"GALA",p:43,k:["SAUSAGE"]},{t:"BOTTLED WATER",p:26,k:["WATER","PURE"]},{t:"PLANTAIN CHIPS",p:15,k:["PLANTAIN","CHIPS"]},{t:"SOFT DRINK / COKE",p:10,k:["COKE","FANTA","DRINK"]},{t:"GROUNDNUT",p:6,k:["PEANUT","CASHEW"]}]},
-  {q:"Name something that disappears fastest in a big family house!",a:[{t:"MEAT IN THE POT",p:40,k:["MEAT","CHICKEN","FISH"]},{t:"PHONE CHARGER",p:25,k:["CHARGER","CORD"]},{t:"BREAD",p:16,k:["SNACKS"]},{t:"MONEY / CHANGE",p:11,k:["MONEY","CASH"]},{t:"COLD WATER",p:8,k:["WATER"]}]},
-  {q:"Name something you see or use during Catholic Mass!",a:[{t:"ROSARY",p:42,k:["BEADS"]},{t:"BIBLE / MISSAL",p:24,k:["BIBLE","MISSAL","HYMN"]},{t:"HOLY COMMUNION",p:16,k:["COMMUNION","EUCHARIST","HOST"]},{t:"PRIEST / ALTAR",p:11,k:["PRIEST","FATHER","ALTAR"]},{t:"OFFERING BASKET",p:7,k:["OFFERING","COLLECTION"]}]},
-  {q:"Name a top Nigerian Afrobeats artist!",a:[{t:"BURNA BOY",p:36,k:["BURNA"]},{t:"WIZKID",p:28,k:["WIZ","STARBOY"]},{t:"DAVIDO",p:20,k:["OBO","DAVID"]},{t:"REMA",p:9,k:["CALM"]},{t:"ASAKE",p:7,k:["MRMONEY"]}]},
-  {q:"Name something you never lend out expecting to get back!",a:[{t:"MONEY",p:48,k:["CASH","NAIRA"]},{t:"BIRO / PEN",p:21,k:["PEN","BIRO"]},{t:"PHONE CHARGER",p:15,k:["CHARGER"]},{t:"CLOTHES",p:10,k:["SHIRT","SHOE"]},{t:"UMBRELLA",p:6,k:["UMBRELLA"]}]},
-  {q:"Name a popular Nigerian breakfast item!",a:[{t:"BREAD & TEA",p:44,k:["BREAD","TEA","EGG"]},{t:"AKARA & PAP",p:24,k:["AKARA","PAP","OGI"]},{t:"YAM & EGG",p:16,k:["YAM"]},{t:"INDOMIE NOODLES",p:10,k:["INDOMIE","NOODLES"]},{t:"MOI MOI",p:6,k:["MOIMOI"]}]},
-  {q:"Name a legendary Nollywood actor or actress!",a:[{t:"PETE EDOCHIE",p:40,k:["PETE","EDOCHIE"]},{t:"GENEVIEVE NNAJI",p:24,k:["GENEVIEVE","NNAJI"]},{t:"AKI & PAWPAW",p:16,k:["AKI","PAWPAW","CHINEDU","OSITA"]},{t:"MAMA G",p:12,k:["MAMAG","PATIENCE","OZOKWOR"]},{t:"KANAYO O KANAYO",p:8,k:["KANAYO"]}]},
-  {q:"Name an animal or insect you don't want to see in your bedroom!",a:[{t:"SNAKE",p:41,k:["PYTHON","COBRA"]},{t:"COCKROACH",p:25,k:["ROACH"]},{t:"RAT / MOUSE",p:17,k:["RAT","MOUSE"]},{t:"SPIDER",p:10,k:["SPIDER"]},{t:"MOSQUITO",p:7,k:["MOSQUITO"]}]},
-  {q:"Name something you always see in a classic Nollywood village movie!",a:[{t:"JUJU / JAZZ",p:42,k:["JAZZ","JUJU","CHARM","NATIVE"]},{t:"POISON IN DRINK",p:24,k:["POISON"]},{t:"GHOST / SPIRIT",p:15,k:["GHOST","SPIRIT"]},{t:"IGWE / PALACE",p:11,k:["IGWE","KING","PALACE"]},{t:"LOUD CRYING",p:8,k:["CRY","CRYING","SLAP"]}]},
-  {q:"Name a word you always hear during Nigerian family prayers!",a:[{t:"AMEN",p:49,k:["AMEN"]},{t:"JESUS",p:25,k:["CHRIST","LORD"]},{t:"BLOOD OF JESUS",p:12,k:["BLOOD"]},{t:"BLESSING",p:8,k:["BLESS","FAVOR"]},{t:"THANKSGIVING",p:6,k:["THANKS","PRAISE"]}]},
-  {q:"Name a fruit commonly sold in wheelbarrows on Nigerian streets!",a:[{t:"WATERMELON",p:36,k:["MELON"]},{t:"PINEAPPLE",p:26,k:["PINEAPPLE"]},{t:"BANANA",p:18,k:["BANANA"]},{t:"ORANGE",p:12,k:["ORANGE"]},{t:"PAWPAW",p:8,k:["PAWPAW","PAPAYA"]}]},
-  {q:"Name a Catholic Sacrament or Church society!",a:[{t:"BAPTISM",p:38,k:["BAPTISM"]},{t:"CONFIRMATION",p:24,k:["CONFIRMATION","CONFESSION"]},{t:"CWO / CMO / CYON",p:18,k:["CWO","CMO","CYON","CHOIR"]},{t:"MATRIMONY",p:12,k:["MATRIMONY","MARRIAGE","WEDDING"]},{t:"KNIGHTS / LEGION",p:8,k:["KNIGHT","KNIGHTS","LEGION"]}]},
-  {q:"Name a Nigerian Highlife or Igbo music legend!",a:[{t:"OSITA OSADEBE",p:44,k:["OSADEBE","OSITA"]},{t:"FLAVOUR",p:24,k:["FLAVOUR","NABANIA"]},{t:"OLIVER DE COQUE",p:16,k:["OLIVER","DECOQUE"]},{t:"PHYNO",p:9,k:["PHYNO"]},{t:"ONYEKA ONWENU",p:7,k:["ONYEKA","ONWENU","BRIGHT"]}]},
-  {q:"Name something that makes the whole family laugh at a reunion!",a:[{t:"CHILDHOOD STORIES",p:38,k:["STORIES","STORY","MEMORY"]},{t:"OLD FAMILY PHOTOS",p:26,k:["PHOTOS","PICTURES"]},{t:"FUNNY UNCLE JOKES",p:18,k:["JOKES","UNCLE","AUNTY"]},{t:"DANCING",p:11,k:["DANCE","DANCING"]},{t:"IMITATING PARENTS",p:7,k:["IMITATION","MIMIC"]}]}
-];
+const ROUNDS = [{"q": "Name a food you always find at a Nigerian family party!", "a": [{"t": "JOLLOF RICE", "p": 42, "k": ["JOLLOF"]}, {"t": "SMALL CHOPS", "p": 24, "k": ["CHOPS", "SAMOSA", "PUFF"]}, {"t": "FRIED CHICKEN", "p": 16, "k": ["CHICKEN", "MEAT"]}, {"t": "SALAD", "p": 11, "k": ["COLESLAW"]}, {"t": "MOI MOI", "p": 7, "k": ["MOIMOI"]}]}, {"q": "Name something people blame when NEPA takes the light!", "a": [{"t": "RAIN / STORM", "p": 38, "k": ["RAIN", "STORM", "WIND"]}, {"t": "TRANSFORMER", "p": 25, "k": ["FUSE", "POLE"]}, {"t": "NEIGHBOR", "p": 18, "k": ["NEIGHBOUR", "AC"]}, {"t": "GOVERNMENT", "p": 12, "k": ["DISCO", "EKEDC", "IKEDC"]}, {"t": "UNPAID BILL", "p": 7, "k": ["BILL", "METER"]}]}, {"q": "Name something kept inside a butter container in a Nigerian fridge!", "a": [{"t": "SOUP", "p": 46, "k": ["EGUSI", "OKRO", "ONUGBU"]}, {"t": "STEW", "p": 24, "k": ["TOMATO"]}, {"t": "BLENDED PEPPER", "p": 15, "k": ["PEPPER"]}, {"t": "LEFTOVER BEANS", "p": 9, "k": ["BEANS", "RICE"]}, {"t": "MEAT / FISH", "p": 6, "k": ["MEAT", "FISH"]}]}, {"q": "Name a soup you see at a Nigerian Anambra traditional wedding!", "a": [{"t": "OFE ONUGBU", "p": 48, "k": ["ONUGBU", "OFEONUGBU", "BITTERLEAF"]}, {"t": "OFE NSALA", "p": 22, "k": ["NSALA", "WHITE"]}, {"t": "OFE OHA", "p": 15, "k": ["OHA", "ORA"]}, {"t": "EGUSI SOUP", "p": 9, "k": ["EGUSI"]}, {"t": "OGBONO SOUP", "p": 6, "k": ["OGBONO"]}]}, {"q": "Name something every Nigerian mom keeps inside her handbag!", "a": [{"t": "MINTS / SWEETS", "p": 35, "k": ["MINT", "SWEET", "CANDY"]}, {"t": "TISSUE / HANKY", "p": 26, "k": ["TISSUE", "HANDKERCHIEF"]}, {"t": "PHONE", "p": 18, "k": ["MOBILE"]}, {"t": "CASH / ENVELOPE", "p": 13, "k": ["MONEY", "CASH", "NAIRA"]}, {"t": "PEN", "p": 8, "k": ["BIRO"]}]}, {"q": "Name a career Nigerian parents always want for their children!", "a": [{"t": "DOCTOR", "p": 48, "k": ["MEDICINE", "SURGEON"]}, {"t": "ENGINEER", "p": 22, "k": ["ENGINEERING"]}, {"t": "LAWYER", "p": 16, "k": ["LAW", "BARRISTER"]}, {"t": "ACCOUNTANT", "p": 8, "k": ["BANKER", "ACCOUNTING"]}, {"t": "PHARMACIST", "p": 6, "k": ["PHARMACY", "NURSE"]}]}, {"q": "Name a snack or drink people buy in Lagos traffic!", "a": [{"t": "GALA", "p": 43, "k": ["SAUSAGE"]}, {"t": "BOTTLED WATER", "p": 26, "k": ["WATER", "PURE"]}, {"t": "PLANTAIN CHIPS", "p": 15, "k": ["PLANTAIN", "CHIPS"]}, {"t": "SOFT DRINK / COKE", "p": 10, "k": ["COKE", "FANTA", "DRINK"]}, {"t": "GROUNDNUT", "p": 6, "k": ["PEANUT", "CASHEW"]}]}, {"q": "Name something that disappears fastest in a big family house!", "a": [{"t": "MEAT IN THE POT", "p": 40, "k": ["MEAT", "CHICKEN", "FISH"]}, {"t": "PHONE CHARGER", "p": 25, "k": ["CHARGER", "CORD"]}, {"t": "BREAD", "p": 16, "k": ["SNACKS"]}, {"t": "MONEY / CHANGE", "p": 11, "k": ["MONEY", "CASH"]}, {"t": "COLD WATER", "p": 8, "k": ["WATER"]}]}, {"q": "Name something you see or use during Catholic Mass!", "a": [{"t": "ROSARY", "p": 42, "k": ["BEADS"]}, {"t": "BIBLE / MISSAL", "p": 24, "k": ["BIBLE", "MISSAL", "HYMN"]}, {"t": "HOLY COMMUNION", "p": 16, "k": ["COMMUNION", "EUCHARIST", "HOST"]}, {"t": "PRIEST / ALTAR", "p": 11, "k": ["PRIEST", "FATHER", "ALTAR"]}, {"t": "OFFERING BASKET", "p": 7, "k": ["OFFERING", "COLLECTION"]}]}, {"q": "Name a top Nigerian Afrobeats artist!", "a": [{"t": "BURNA BOY", "p": 36, "k": ["BURNA"]}, {"t": "WIZKID", "p": 28, "k": ["WIZ", "STARBOY"]}, {"t": "DAVIDO", "p": 20, "k": ["OBO", "DAVID"]}, {"t": "REMA", "p": 9, "k": ["CALM"]}, {"t": "ASAKE", "p": 7, "k": ["MRMONEY"]}]}, {"q": "Name something you never lend out expecting to get back!", "a": [{"t": "MONEY", "p": 48, "k": ["CASH", "NAIRA"]}, {"t": "BIRO / PEN", "p": 21, "k": ["PEN", "BIRO"]}, {"t": "PHONE CHARGER", "p": 15, "k": ["CHARGER"]}, {"t": "CLOTHES", "p": 10, "k": ["SHIRT", "SHOE"]}, {"t": "UMBRELLA", "p": 6, "k": ["UMBRELLA"]}]}, {"q": "Name a popular Nigerian breakfast item!", "a": [{"t": "BREAD & TEA", "p": 44, "k": ["BREAD", "TEA", "EGG"]}, {"t": "AKARA & PAP", "p": 24, "k": ["AKARA", "PAP", "OGI"]}, {"t": "YAM & EGG", "p": 16, "k": ["YAM"]}, {"t": "INDOMIE NOODLES", "p": 10, "k": ["INDOMIE", "NOODLES"]}, {"t": "MOI MOI", "p": 6, "k": ["MOIMOI"]}]}, {"q": "Name a legendary Nollywood actor or actress!", "a": [{"t": "PETE EDOCHIE", "p": 40, "k": ["PETE", "EDOCHIE"]}, {"t": "GENEVIEVE NNAJI", "p": 24, "k": ["GENEVIEVE", "NNAJI"]}, {"t": "AKI & PAWPAW", "p": 16, "k": ["AKI", "PAWPAW", "CHINEDU", "OSITA"]}, {"t": "MAMA G", "p": 12, "k": ["MAMAG", "PATIENCE", "OZOKWOR"]}, {"t": "KANAYO O KANAYO", "p": 8, "k": ["KANAYO"]}]}, {"q": "Name an animal or insect you don't want to see in your bedroom!", "a": [{"t": "SNAKE", "p": 41, "k": ["PYTHON", "COBRA"]}, {"t": "COCKROACH", "p": 25, "k": ["ROACH"]}, {"t": "RAT / MOUSE", "p": 17, "k": ["RAT", "MOUSE"]}, {"t": "SPIDER", "p": 10, "k": ["SPIDER"]}, {"t": "MOSQUITO", "p": 7, "k": ["MOSQUITO"]}]}, {"q": "Name something you always see in a classic Nollywood village movie!", "a": [{"t": "JUJU / JAZZ", "p": 42, "k": ["JAZZ", "JUJU", "CHARM", "NATIVE"]}, {"t": "POISON IN DRINK", "p": 24, "k": ["POISON"]}, {"t": "GHOST / SPIRIT", "p": 15, "k": ["GHOST", "SPIRIT"]}, {"t": "IGWE / PALACE", "p": 11, "k": ["IGWE", "KING", "PALACE"]}, {"t": "LOUD CRYING", "p": 8, "k": ["CRY", "CRYING", "SLAP"]}]}, {"q": "Name a word you always hear during Nigerian family prayers!", "a": [{"t": "AMEN", "p": 49, "k": ["AMEN"]}, {"t": "JESUS", "p": 25, "k": ["CHRIST", "LORD"]}, {"t": "BLOOD OF JESUS", "p": 12, "k": ["BLOOD"]}, {"t": "BLESSING", "p": 8, "k": ["BLESS", "FAVOR"]}, {"t": "THANKSGIVING", "p": 6, "k": ["THANKS", "PRAISE"]}]}, {"q": "Name a fruit commonly sold in wheelbarrows on Nigerian streets!", "a": [{"t": "WATERMELON", "p": 36, "k": ["MELON"]}, {"t": "PINEAPPLE", "p": 26, "k": ["PINEAPPLE"]}, {"t": "BANANA", "p": 18, "k": ["BANANA"]}, {"t": "ORANGE", "p": 12, "k": ["ORANGE"]}, {"t": "PAWPAW", "p": 8, "k": ["PAWPAW", "PAPAYA"]}]}, {"q": "Name a Catholic Sacrament or Church society!", "a": [{"t": "BAPTISM", "p": 38, "k": ["BAPTISM"]}, {"t": "CONFIRMATION", "p": 24, "k": ["CONFIRMATION", "CONFESSION"]}, {"t": "CWO / CMO / CYON", "p": 18, "k": ["CWO", "CMO", "CYON", "CHOIR"]}, {"t": "MATRIMONY", "p": 12, "k": ["MATRIMONY", "MARRIAGE", "WEDDING"]}, {"t": "KNIGHTS / LEGION", "p": 8, "k": ["KNIGHT", "KNIGHTS", "LEGION"]}]}, {"q": "Name a Nigerian Highlife or Igbo music legend!", "a": [{"t": "OSITA OSADEBE", "p": 44, "k": ["OSADEBE", "OSITA"]}, {"t": "FLAVOUR", "p": 24, "k": ["FLAVOUR", "NABANIA"]}, {"t": "OLIVER DE COQUE", "p": 16, "k": ["OLIVER", "DECOQUE"]}, {"t": "PHYNO", "p": 9, "k": ["PHYNO"]}, {"t": "ONYEKA ONWENU", "p": 7, "k": ["ONYEKA", "ONWENU", "BRIGHT"]}]}, {"q": "Name something that makes the whole family laugh at a reunion!", "a": [{"t": "CHILDHOOD STORIES", "p": 38, "k": ["STORIES", "STORY", "MEMORY"]}, {"t": "OLD FAMILY PHOTOS", "p": 26, "k": ["PHOTOS", "PICTURES"]}, {"t": "FUNNY UNCLE JOKES", "p": 18, "k": ["JOKES", "UNCLE", "AUNTY"]}, {"t": "DANCING", "p": 11, "k": ["DANCE", "DANCING"]}, {"t": "IMITATING PARENTS", "p": 7, "k": ["IMITATION", "MIMIC"]}]}];
+const TOPIC_PREFIX = "JOKOLI_MAIN_";
 
 // SAFE AUDIO ENGINE
 let audioCtx = null, musicTimer = null, musicOn = false;
@@ -206,16 +184,16 @@ function toggleMusic(){
   musicTimer=setInterval(()=>{ tone(seq[i%seq.length],'triangle',.2,0,.12); i++; },270);
 }
 
-// STATE & NETWORKING (PeerJS with fallback)
-let isHost = false, myId = '', roomCode = '', peer = null, conns = {}, hostConn = null;
+// FAST CLOUD WEBSOCKET RELAY (MQTT over WSS - works across all mobile carriers)
+let isHost = false, myId = '', roomCode = '', mqttClient = null;
 let state = {
   started: false, round: 0, pot: 0, strikes: 0,
   revealed: [false,false,false,false,false],
-  players: [], // {id, name, score, usedTurn}
-  activeBuzzer: null, // {id, name, endsAt}
+  players: [],
+  activeBuzzer: null,
   finished: false
 };
-let turnTimerInt = null;
+let turnTimerInt = null, pingInt = null;
 
 function show(id){
   ['scrHome','scrHostLobby','scrPlayerJoin','scrPlayerWait','scrGame','scrWinner'].forEach(s=>{
@@ -223,27 +201,59 @@ function show(id){
   });
 }
 
-function loadPeerJS(cb){
-  if(window.Peer) return cb();
+function loadMQTT(cb){
+  if(window.mqtt) return cb();
   const s = document.createElement('script');
-  s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+  s.src = 'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
   s.onload = cb;
   s.onerror = ()=>{
     const s2 = document.createElement('script');
-    s2.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+    s2.src = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
     s2.onload = cb;
-    s2.onerror = ()=>alert('Network library failed to load. Check internet connection.');
+    s2.onerror = ()=>alert('Failed to load network script. Check internet.');
     document.head.appendChild(s2);
   };
   document.head.appendChild(s);
 }
 
-const PEER_CFG = {config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
+function connectBroker(onReady){
+  loadMQTT(()=>{
+    const brokers = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt'
+    ];
+    let idx = 0;
+    function tryConnect(){
+      if(mqttClient){ try{ mqttClient.end(true); }catch(e){} }
+      const clientId = 'jk_' + Math.random().toString(36).slice(2,10);
+      mqttClient = mqtt.connect(brokers[idx], {
+        clientId, clean: true, connectTimeout: 6000, reconnectPeriod: 2000
+      });
+      mqttClient.on('connect', ()=>{ onReady(mqttClient); });
+      mqttClient.on('error', ()=>{
+        if(idx + 1 < brokers.length){ idx++; tryConnect(); }
+      });
+    }
+    tryConnect();
+  });
+}
+
+function topicState(){ return TOPIC_PREFIX + roomCode + '/state'; }
+function topicAction(){ return TOPIC_PREFIX + roomCode + '/action'; }
 
 function broadcast(){
   render();
-  if(!isHost) return;
-  Object.values(conns).forEach(c=>{ try{ if(c.open) c.send({type:'STATE',state}); }catch(e){} });
+  if(!isHost || !mqttClient || !mqttClient.connected) return;
+  try{
+    mqttClient.publish(topicState(), JSON.stringify(state), {qos:0, retain:true});
+  }catch(e){}
+}
+
+function sendAction(payload){
+  if(!mqttClient || !mqttClient.connected) return;
+  try{
+    mqttClient.publish(topicAction(), JSON.stringify(payload), {qos:0});
+  }catch(e){}
 }
 
 // HOST SETUP
@@ -253,23 +263,24 @@ document.getElementById('btnHost').addEventListener('click', ()=>{
   document.getElementById('hostRoomCode').textContent = roomCode;
   show('scrHostLobby');
   render();
-  loadPeerJS(()=>{
-    peer = new Peer('JOKOLI-' + roomCode, PEER_CFG);
-    peer.on('open', ()=>{ document.getElementById('hostNetStatus').textContent = '🟢 Room Online! Ready for 6 family players.'; });
-    peer.on('error', err=>{ document.getElementById('hostNetStatus').textContent = '⚠️ Connection note: ' + err.type; });
-    peer.on('connection', conn=>{
-      conns[conn.peer] = conn;
-      conn.on('data', msg=>handleHostMsg(conn, msg));
-      conn.on('close', ()=>{ delete conns[conn.peer]; });
+  connectBroker((client)=>{
+    document.getElementById('hostNetStatus').textContent = '🟢 Room Online! Ready for 6 players on any mobile network.';
+    client.subscribe(topicAction());
+    broadcast();
+    clearInterval(pingInt);
+    pingInt = setInterval(()=>{ if(isHost) broadcast(); }, 3000);
+    client.on('message', (topic, message)=>{
+      if(topic !== topicAction()) return;
+      try{ handleHostMsg(JSON.parse(message.toString())); }catch(e){}
     });
   });
 });
 
-function handleHostMsg(conn, msg){
+function handleHostMsg(msg){
   if(msg.type === 'JOIN'){
     let existing = state.players.find(p=>p.id === msg.id);
     if(!existing){
-      if(state.players.length >= 6){ conn.send({type:'FULL'}); return; }
+      if(state.players.length >= 6) return;
       state.players.push({id:msg.id, name:msg.name || ('Player '+(state.players.length+1)), score:0, usedTurn:false});
     } else {
       existing.name = msg.name || existing.name;
@@ -368,6 +379,8 @@ function nextRound(){
 // PLAYER SETUP
 document.getElementById('btnJoin').addEventListener('click', ()=>{
   myId = 'P-' + Math.random().toString(36).slice(2,8);
+  const params = new URLSearchParams(location.search);
+  if(params.get('room')) document.getElementById('inpRoom').value = params.get('room').toUpperCase();
   show('scrPlayerJoin');
 });
 
@@ -377,21 +390,26 @@ document.getElementById('btnConnect').addEventListener('click', ()=>{
   if(code.length !== 4){ document.getElementById('joinStatus').textContent = '⚠️ Enter the 4-letter room code'; return; }
   roomCode = code;
   document.getElementById('joinStatus').textContent = '⏳ Connecting to room ' + code + '...';
-  loadPeerJS(()=>{
-    peer = new Peer(PEER_CFG);
-    peer.on('open', ()=>{
-      hostConn = peer.connect('JOKOLI-' + code, {reliable:true});
-      hostConn.on('open', ()=>{
-        hostConn.send({type:'JOIN', id:myId, name:nick});
-        document.getElementById('waitRoomLbl').textContent = code;
-        document.getElementById('waitNickLbl').textContent = nick;
-        show('scrPlayerWait');
-      });
-      hostConn.on('data', msg=>{
-        if(msg.type === 'FULL'){ alert('Room already has 6 players!'); show('scrHome'); }
-        if(msg.type === 'STATE'){ state = msg.state; render(); }
-      });
-      hostConn.on('error', ()=>{ document.getElementById('joinStatus').textContent = '❌ Could not find room ' + code; });
+  connectBroker((client)=>{
+    client.subscribe(topicState());
+    sendAction({type:'JOIN', id:myId, name:nick});
+    document.getElementById('waitRoomLbl').textContent = code;
+    document.getElementById('waitNickLbl').textContent = nick;
+    show('scrPlayerWait');
+    let joinRetry = setInterval(()=>{
+      if(state.players.some(p=>p.id === myId)){
+        document.getElementById('waitStatus').textContent = '✅ You are in the lobby! Waiting for Host to start...';
+        clearInterval(joinRetry);
+      } else {
+        sendAction({type:'JOIN', id:myId, name:document.getElementById('waitNickLbl').textContent});
+      }
+    }, 1500);
+    client.on('message', (topic, message)=>{
+      if(topic !== topicState()) return;
+      try{
+        state = JSON.parse(message.toString());
+        render();
+      }catch(e){}
     });
   });
 });
@@ -404,11 +422,9 @@ document.getElementById('btnHostBack').addEventListener('click', ()=>show('scrHo
 document.getElementById('btnJoinBack').addEventListener('click', ()=>show('scrHome'));
 
 document.getElementById('btnCopyInvite').addEventListener('click', ()=>{
-  const url = location.href.split('?')[0];
-  const txt = `🎉 Join Jerome Okoli Family Feud (20 Rounds)!
-👉 Link: ${url}
-🔑 Room Code: ${roomCode}
-Tap "Join as a Player" and enter code ${roomCode}!`;
+  const base = location.href.split('?')[0];
+  const joinUrl = `${base}?room=${roomCode}`;
+  const txt = `🎉 Join Jerome Okoli Family Feud!\n👉 Tap Link: ${joinUrl}\n🔑 Room Code: ${roomCode}`;
   if(navigator.clipboard) navigator.clipboard.writeText(txt);
   alert('WhatsApp invite copied! Paste it in your family group.');
 });
@@ -427,20 +443,20 @@ document.getElementById('btnStartGame').addEventListener('click', ()=>{
 
 document.getElementById('btnUpdateNick').addEventListener('click', ()=>{
   const nn = document.getElementById('inpEditNick').value.trim();
-  if(!nn || !hostConn) return;
+  if(!nn) return;
   document.getElementById('waitNickLbl').textContent = nn;
-  hostConn.send({type:'NICK', id:myId, name:nn});
+  sendAction({type:'NICK', id:myId, name:nn});
 });
 
 document.getElementById('btnBuzz').addEventListener('click', ()=>{
   sfxBuzz();
-  if(hostConn) hostConn.send({type:'BUZZ', id:myId});
+  sendAction({type:'BUZZ', id:myId});
 });
 
 document.getElementById('btnSubmitGuess').addEventListener('click', ()=>{
   const val = document.getElementById('inpGuess').value.trim();
   document.getElementById('inpGuess').value = '';
-  if(hostConn) hostConn.send({type:'GUESS', id:myId, guess:val});
+  sendAction({type:'GUESS', id:myId, guess:val});
 });
 
 document.getElementById('btnHostStrike').addEventListener('click', ()=>{ if(isHost) addStrike(); });
@@ -452,7 +468,6 @@ document.getElementById('btnHostUnlock').addEventListener('click', ()=>{
 });
 document.getElementById('btnNextRound').addEventListener('click', ()=>{ if(isHost) nextRound(); });
 
-// RENDER LOOP
 function render(){
   if(state.finished){
     show('scrWinner');
@@ -476,7 +491,7 @@ function render(){
 
   show('scrGame');
   const r = ROUNDS[state.round];
-  document.getElementById('roundLbl').textContent = `ROUND ${state.round+1} / 20`;
+  document.getElementById('roundLbl').textContent = `ROUND ${state.round+1} / 7021`;
   document.getElementById('potLbl').textContent = `POT: ${state.pot}`;
   document.getElementById('qText').textContent = r.q;
 
@@ -501,12 +516,10 @@ function render(){
     board.appendChild(row);
   });
 
-  // Scoreboard
   document.getElementById('scoreBoard').innerHTML = state.players.map(p=>
     `<div class="slot filled"><span>${p.usedTurn?'✅ ':''}${p.name}</span><strong style="color:#ffd700">${p.score}</strong></div>`
   ).join('');
 
-  // Role Controls
   document.getElementById('hostControls').classList.toggle('hidden', !isHost);
   document.getElementById('playerControls').classList.toggle('hidden', isHost);
 
