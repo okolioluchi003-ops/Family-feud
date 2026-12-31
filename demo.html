@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jerome Okoli Family Feud — Warm-Up Demo</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b132b; color: #fff; text-align: center; padding: 14px; }
+    .card { max-width: 500px; margin: 0 auto; background: #1c2541; padding: 18px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+    h1 { color: #fca311; margin-top: 0; font-size: 1.5rem; }
+    .hidden { display: none !important; }
+    button { width: 100%; padding: 14px; margin: 8px 0; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+    .btn-gold { background: #fca311; color: #000; }
+    .btn-blue { background: #3a86ff; color: #fff; }
+    .btn-red { background: #e63946; color: #fff; font-size: 1.4rem; padding: 22px; }
+    .btn-green { background: #2a9d8f; color: #fff; }
+    .btn-outline { background: transparent; border: 2px solid #5bc0be; color: #5bc0be; }
+    input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: none; font-size: 1rem; text-align: center; }
+    .board { display: grid; gap: 8px; margin: 14px 0; }
+    .slot { background: #0b132b; border: 2px solid #3a506b; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; font-weight: bold; cursor: pointer; }
+    .slot.revealed { background: #2a9d8f; border-color: #fff; }
+    .strikes { font-size: 1.8rem; color: #e63946; letter-spacing: 6px; margin: 6px 0; min-height: 36px; }
+    .pill { display: inline-block; background: #3a506b; color: #fff; padding: 8px 14px; border-radius: 20px; margin: 4px; font-size: 0.9rem; border: 1px solid #5bc0be; cursor: pointer; }
+    .buzzer-banner { background: #fca311; color: #000; padding: 12px; border-radius: 8px; font-weight: bold; margin: 10px 0; }
+    .feedback-banner { background: #3a506b; color: #fff; padding: 10px; border-radius: 8px; font-size: 0.95rem; margin: 8px 0; }
+    .guess-box { background: #0b132b; padding: 14px; border-radius: 12px; border: 2px solid #fca311; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="screen-home">
+      <h1>JEROME OKOLI FAMILY FEUD — DEMO</h1>
+      <p>3 Practice Rounds • 1-Word Typed Answers • Live Buzzers on Every Phone</p>
+      <button class="btn-gold" onclick="createRoom()">👑 I am the Host</button>
+      <button class="btn-blue" onclick="showScreen('screen-join')">📱 Join as a Player</button>
+    </div>
+
+    <div id="screen-lobby" class="hidden">
+      <h2>Demo Host Lobby</h2>
+      <p>ROOM CODE: <strong id="lobby-code" style="font-size:1.8rem; color:#fca311;">----</strong></p>
+      <div id="lobby-players">Connected Players (0)</div>
+      <button class="btn-outline" onclick="copyInvite()">📋 Copy WhatsApp Demo Invite</button>
+      <button class="btn-green" onclick="startGame()">🚀 START DEMO — ROUND 1</button>
+    </div>
+
+    <div id="screen-join" class="hidden">
+      <h2>Join Demo Room</h2>
+      <input id="join-code" maxlength="4" placeholder="4-Letter Room Code (e.g. ABCD)" style="text-transform:uppercase" />
+      <p style="margin-bottom:4px; font-size:0.9rem; color:#ccc;">Tap your name below, or edit/type your preferred nickname:</p>
+      <div id="preset-names" style="margin-bottom:8px;"></div>
+      <input id="join-name" placeholder="Your Name or Preferred Nickname" />
+      <button class="btn-gold" onclick="joinRoom()">Join Practice Game</button>
+    </div>
+
+    <div id="screen-wait" class="hidden">
+      <h2>You're In! 🎉</h2>
+      <p id="wait-msg">Waiting for the Host to start Demo Round 1...</p>
+    </div>
+
+    <div id="screen-game" class="hidden">
+      <div style="display:flex; justify-content:space-between; font-size:0.9rem; color:#fca311;">
+        <span id="round-label">Demo 1 of 3</span>
+        <span id="pot-label">Revealed: 0 pts</span>
+      </div>
+      <h3 id="question-text">Loading question...</h3>
+      <div class="strikes" id="strikes-box"></div>
+      <div id="last-guess-msg" class="feedback-banner hidden"></div>
+      <div class="board" id="answers-board"></div>
+
+      <div id="buzzer-status" class="buzzer-banner">Buzzers are OPEN!</div>
+      <button id="btn-buzz" class="btn-red" onclick="buzzIn()">🚨 BUZZ IN TO TYPE!</button>
+
+      <div id="typing-box" class="guess-box hidden">
+        <p style="margin:0 0 6px; color:#fca311; font-weight:bold;">⚡ YOUR TURN! Type a 1-Word Answer:</p>
+        <input id="answer-input" placeholder="Type 1 word here..." autocomplete="off" />
+        <button class="btn-green" onclick="submitTypedAnswer()">✅ Submit Answer</button>
+      </div>
+
+      <div id="scoreboard" style="margin-top:16px; text-align:left;"></div>
+
+      <div id="host-controls" class="hidden" style="margin-top:20px; border-top:1px solid #3a506b; padding-top:12px;">
+        <p style="font-size:0.85rem; color:#aaa;">Host Controls (Tap any slot above to manually reveal):</p>
+        <button class="btn-blue" onclick="unlockBuzzers()">🔓 Unlock Buzzers</button>
+        <button class="btn-outline" onclick="addStrike()">❌ Add Manual Strike</button>
+        <button class="btn-green" onclick="nextRound()">➡️ Next Demo Round</button>
+      </div>
+    </div>
+
+    <div id="screen-finale" class="hidden">
+      <h1>🎉 DEMO COMPLETE! 🎉</h1>
+      <div id="final-scores"></div>
+      <button class="btn-gold" onclick="location.reload()">🔄 Restart Demo</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getDatabase, ref, set, get, update, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBXQvK-xR7--b5XuyFfqT190-tw75ZXgKY",
+      authDomain: "jerome-okoli-family-feud.firebaseapp.com",
+      databaseURL: "https://jerome-okoli-family-feud-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "jerome-okoli-family-feud",
+      storageBucket: "jerome-okoli-family-feud.firebasestorage.app",
+      messagingSenderId: "30829471031",
+      appId: "1:30829471031:web:c8b36fa4a76c090a94e6b2",
+      measurementId: "G-DSSZJZ182T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const FAMILY_NAMES = ["Ifeanyi", "Queenjane", "Onyeka", "Chikodi", "Ogoma", "Junior"];
+    const QUESTIONS = [
+      {
+        q: "DEMO 1. Name a popular fruit sold in Nigerian markets. (1 word)",
+        answers: [
+          { text: "Orange", alt: ["oranges"], pts: 40 },
+          { text: "Banana", alt: ["bananas"], pts: 28 },
+          { text: "Pineapple", alt: ["pineapples"], pts: 16 },
+          { text: "Watermelon", alt: ["melon"], pts: 10 },
+          { text: "Mango", alt: ["mangoes"], pts: 6 }
+        ]
+      },
+      {
+        q: "DEMO 2. Name something you always carry in your bag or pocket when leaving the house. (1 word)",
+        answers: [
+          { text: "Phone", alt: ["mobile", "cellphone"], pts: 45 },
+          { text: "Money", alt: ["cash", "wallet"], pts: 25 },
+          { text: "Keys", alt: ["key"], pts: 15 },
+          { text: "ID", alt: ["card", "idcard"], pts: 10 },
+          { text: "Charger", alt: ["powerbank"], pts: 5 }
+        ]
+      },
+      {
+        q: "DEMO 3. Name an animal you commonly see around a Nigerian neighborhood. (1 word)",
+        answers: [
+          { text: "Dog", alt: ["dogs"], pts: 42 },
+          { text: "Goat", alt: ["goats"], pts: 28 },
+          { text: "Chicken", alt: ["fowl", "hen", "rooster"], pts: 15 },
+          { text: "Cat", alt: ["cats"], pts: 10 },
+          { text: "Lizard", alt: ["agama"], pts: 5 }
+        ]
+      }
+    ];
+
+    let roomCode = "";
+    let myName = "";
+    let isHost = false;
+    let currentState = null;
+
+    const cleanWord = (str) => str.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+    const presetDiv = document.getElementById("preset-names");
+    FAMILY_NAMES.forEach(name => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill";
+      b.style.width = "auto";
+      b.textContent = name;
+      b.onclick = () => {
+        const input = document.getElementById("join-name");
+        input.value = name;
+        input.focus();
+      };
+      presetDiv.appendChild(b);
+    });
+
+    window.showScreen = (id) => {
+      ["screen-home", "screen-lobby", "screen-join", "screen-wait", "screen-game", "screen-finale"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
+    };
+
+    window.createRoom = async () => {
+      isHost = true;
+      roomCode = Math.random().toString(36).substring(2, 6).toUpperCase();
+      document.getElementById("lobby-code").textContent = roomCode;
+      showScreen("screen-lobby");
+
+      await set(ref(db, `rooms/${roomCode}`), {
+        status: "lobby",
+        round: 0,
+        strikes: 0,
+        revealed: [],
+        buzzedBy: "",
+        lastBuzzedBy: "",
+        lastMsg: "",
+        players: {}
+      });
+      listenToRoom();
+    };
+
+    window.copyInvite = () => {
+      const msg = `Join Jerome Okoli Family Feud DEMO!
+Link: ${window.location.href}
+Room Code: ${roomCode}`;
+      navigator.clipboard.writeText(msg);
+      alert("Demo invite copied! Paste it into your family WhatsApp group.");
+    };
+
+    window.joinRoom = async () => {
+      roomCode = document.getElementById("join-code").value.trim().toUpperCase();
+      myName = document.getElementById("join-name").value.trim().replace(/[.#$/[\]]/g, "");
+      if (!roomCode || !myName) return alert("Enter room code and your name or nickname.");
+
+      const snap = await get(ref(db, `rooms/${roomCode}`));
+      if (!snap.exists()) return alert("Room not found! Check the 4-letter code.");
+
+      await update(ref(db, `rooms/${roomCode}/players/${myName}`), { score: 0 });
+      document.getElementById("wait-msg").textContent = `Connected as ${myName}. Waiting for Host...`;
+      showScreen("screen-wait");
+      listenToRoom();
+    };
+
+    window.startGame = () => {
+      update(ref(db, `rooms/${roomCode}`), { status: "playing", round: 0, strikes: 0, revealed: [], buzzedBy: "", lastBuzzedBy: "", lastMsg: "" });
+    };
+
+    window.buzzIn = () => {
+      if (isHost || currentState.buzzedBy) return;
+      const playerCount = Object.keys(currentState.players || {}).length;
+      if (playerCount > 1 && currentState.lastBuzzedBy === myName) return;
+      update(ref(db, `rooms/${roomCode}`), { buzzedBy: myName });
+    };
+
+    window.submitTypedAnswer = () => {
+      const rawGuess = document.getElementById("answer-input").value.trim();
+      if (!rawGuess) return;
+      document.getElementById("answer-input").value = "";
+
+      const guess = cleanWord(rawGuess);
+      const qObj = QUESTIONS[currentState.round];
+      const rev = currentState.revealed || [];
+
+      const matchIdx = qObj.answers.findIndex((a, idx) => {
+        if (rev.includes(idx)) return false;
+        if (cleanWord(a.text) === guess) return true;
+        return (a.alt || []).some(altWord => cleanWord(altWord) === guess);
+      });
+
+      const updates = { buzzedBy: "", lastBuzzedBy: myName };
+
+      if (matchIdx !== -1) {
+        const pts = qObj.answers[matchIdx].pts;
+        updates.revealed = [...rev, matchIdx];
+        updates[`players/${myName}/score`] = (currentState.players?.[myName]?.score || 0) + pts;
+        updates.lastMsg = `✅ ${myName} guessed "${qObj.answers[matchIdx].text}" (+${pts} pts)!`;
+      } else {
+        const nextStrikes = Math.min(3, (currentState.strikes || 0) + 1);
+        updates.strikes = nextStrikes;
+        updates.lastMsg = `❌ ${myName} guessed "${rawGuess}" — Not on the board!`;
+      }
+      update(ref(db, `rooms/${roomCode}`), updates);
+    };
+
+    window.unlockBuzzers = () => {
+      update(ref(db, `rooms/${roomCode}`), { buzzedBy: "", lastBuzzedBy: "" });
+    };
+
+    window.addStrike = () => {
+      const next = Math.min(3, (currentState.strikes || 0) + 1);
+      update(ref(db, `rooms/${roomCode}`), { strikes: next });
+    };
+
+    window.toggleSlot = (idx) => {
+      if (!isHost) return;
+      const rev = currentState.revealed || [];
+      const updated = rev.includes(idx) ? rev.filter(i => i !== idx) : [...rev, idx];
+      update(ref(db, `rooms/${roomCode}`), { revealed: updated });
+    };
+
+    window.nextRound = () => {
+      if (currentState.round + 1 >= QUESTIONS.length) {
+        update(ref(db, `rooms/${roomCode}`), { status: "finale" });
+      } else {
+        update(ref(db, `rooms/${roomCode}`), {
+          round: currentState.round + 1,
+          strikes: 0,
+          revealed: [],
+          buzzedBy: "",
+          lastBuzzedBy: "",
+          lastMsg: ""
+        });
+      }
+    };
+
+    function listenToRoom() {
+      onValue(ref(db, `rooms/${roomCode}`), (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        currentState = data;
+        const playerList = Object.keys(data.players || {});
+
+        if (data.status === "lobby" && isHost) {
+          document.getElementById("lobby-players").innerHTML =
+            `Connected Players (${playerList.length}):<br>` + playerList.map(p => `<span class="pill">${p}</span>`).join("");
+        }
+
+        if (data.status === "playing") {
+          showScreen("screen-game");
+          if (isHost) document.getElementById("host-controls").classList.remove("hidden");
+
+          const qObj = QUESTIONS[data.round];
+          const rev = data.revealed || [];
+          const pot = rev.reduce((sum, idx) => sum + qObj.answers[idx].pts, 0);
+
+          document.getElementById("round-label").textContent = `Demo ${data.round + 1} of ${QUESTIONS.length}`;
+          document.getElementById("pot-label").textContent = `Revealed: ${pot} pts`;
+          document.getElementById("question-text").textContent = qObj.q;
+          document.getElementById("strikes-box").textContent = "❌ ".repeat(data.strikes || 0);
+
+          const msgBox = document.getElementById("last-guess-msg");
+          if (data.lastMsg) {
+            msgBox.textContent = data.lastMsg;
+            msgBox.classList.remove("hidden");
+          } else {
+            msgBox.classList.add("hidden");
+          }
+
+          const board = document.getElementById("answers-board");
+          board.innerHTML = "";
+          qObj.answers.forEach((ans, idx) => {
+            const isShown = rev.includes(idx);
+            const div = document.createElement("div");
+            div.className = "slot" + (isShown ? " revealed" : "");
+            div.innerHTML = isShown ? `<span>${idx + 1}. ${ans.text}</span><span>${ans.pts}</span>` : `<span>${idx + 1}</span><span>?</span>`;
+            div.onclick = () => toggleSlot(idx);
+            board.appendChild(div);
+          });
+
+          const buzzStat = document.getElementById("buzzer-status");
+          const buzzBtn = document.getElementById("btn-buzz");
+          const typeBox = document.getElementById("typing-box");
+
+          if (data.buzzedBy) {
+            buzzStat.textContent = `🚨 ${data.buzzedBy} BUZZED IN — Typing answer...`;
+            buzzBtn.classList.add("hidden");
+            if (!isHost && data.buzzedBy === myName) {
+              typeBox.classList.remove("hidden");
+              document.getElementById("answer-input").focus();
+            } else {
+              typeBox.classList.add("hidden");
+            }
+          } else {
+            typeBox.classList.add("hidden");
+            if (isHost) {
+              buzzStat.textContent = "Buzzers are OPEN for players!";
+              buzzBtn.classList.add("hidden");
+            } else if (playerList.length > 1 && data.lastBuzzedBy === myName) {
+              buzzStat.textContent = "⏳ You just answered! Waiting for someone else to buzz in...";
+              buzzBtn.classList.add("hidden");
+            } else {
+              buzzStat.textContent = "Buzzers are OPEN! Smash BUZZ IN to type!";
+              buzzBtn.classList.remove("hidden");
+            }
+          }
+
+          const sb = document.getElementById("scoreboard");
+          sb.innerHTML = "<strong>Live Scoreboard:</strong><br>";
+          playerList.forEach(p => {
+            sb.innerHTML += `<span class="pill">${p}: ${data.players[p].score || 0} pts</span>`;
+          });
+        }
+
+        if (data.status === "finale") {
+          showScreen("screen-finale");
+          const sorted = playerList.sort((a, b) => (data.players[b].score || 0) - (data.players[a].score || 0));
+          document.getElementById("final-scores").innerHTML = sorted.map((p, i) =>
+            `<p style="font-size:1.2rem;">#${i + 1} <strong>${p}</strong> — ${data.players[p].score || 0} pts</p>`
+          ).join("");
+        }
+      });
+    }
+  </script>
+</body>
+</html>
