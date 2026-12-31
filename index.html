@@ -313,6 +313,16 @@
       color: #bfdbfe;
     }
 
+    .host-banner {
+      background: rgba(161, 98, 7, 0.35);
+      border: 2px solid #ffd700;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
     .huge-buzzer {
       width: 100%;
       padding: 20px;
@@ -411,34 +421,34 @@
   <!-- 1. LANDING SCREEN -->
   <div class="app-card" id="landingScreen">
     <h1>JEROME OKOLI FAMILY FEUD — SEASON 1</h1>
-    <p class="subtitle">20 Rounds • 6 Family Players • 1 Turn Per Player Per Round</p>
-    <button class="btn btn-gold" onclick="startHostLobby()">👑 Start Family Room (Player 1)</button>
-    <button class="btn btn-blue" onclick="openJoinScreen()">📱 Join Family Room (Players 2–6)</button>
+    <p class="subtitle">20 Rounds • 1 Host + 6 Family Players • Automatic Lockout & Rotation</p>
+    <button class="btn btn-gold" onclick="startHostLobby()">👑 I am the Host (Create Room for 6 Players)</button>
+    <button class="btn btn-blue" onclick="openJoinScreen()">📱 Join as a Player (Slots 1–6)</button>
     <button class="btn btn-purple" id="musicBtnLanding" onclick="toggleMusic()">🎵 Toggle Theme Music</button>
   </div>
 
-  <!-- 2. ROOM LOBBY -->
+  <!-- 2. HOST CONTROL LOBBY (HOST DOES NOT TAKE UP ONE OF THE 6 PLAYER SLOTS) -->
   <div class="app-card hidden" id="hostLobbyScreen">
-    <h2>Family Room Lobby</h2>
+    <h2>👑 Host Control Lobby</h2>
     <div class="room-badge">
       ROOM CODE: <strong id="displayRoomCode">----</strong>
     </div>
-    <input type="text" id="creatorNicknameInput" placeholder="Enter Your Nickname (e.g., Jerome)" maxlength="18" value="Jerome" />
-    <p style="font-weight:700; color:#93c5fd;">Connected Family Players (<span id="playerCount">1</span> / 6)</p>
+    <p style="font-weight:700; color:#93c5fd;">Connected Players (<span id="playerCount">0</span> / 6)</p>
     <div class="player-chips" id="lobbyPlayerList">
-      <span class="chip">Jerome</span>
+      <span style="opacity:0.6; font-size:0.9rem;">Waiting for your 6 family members to join...</span>
     </div>
     <button class="btn btn-green" onclick="copyWhatsAppInvite()">📋 Copy WhatsApp Invite Message</button>
-    <button class="btn btn-gold" onclick="hostStartGame()">🚀 START AUTOMATIC GAME — ROUND 1</button>
+    <button class="btn btn-gold" onclick="hostStartGame()">🚀 START SEASON 1 — ROUND 1</button>
     <button class="btn btn-purple" id="musicBtnLobby" onclick="toggleMusic()">🎵 Toggle Theme Music</button>
   </div>
 
-  <!-- 3. PLAYER JOIN SCREEN -->
+  <!-- 3. PLAYER JOIN SCREEN (ALL 6 FAMILY MEMBERS) -->
   <div class="app-card hidden" id="joinScreen">
-    <h2>Join Family Room (Max 6 Players)</h2>
+    <h2>Join Family Room (6 Player Slots)</h2>
     <input type="text" id="joinRoomInput" placeholder="Enter 4-Letter Room Code" maxlength="6" style="text-transform:uppercase;" />
     <p style="font-size:0.85rem; color:#93c5fd; margin-bottom:8px;">Tap a slot below or type any custom nickname of your choice:</p>
     <div class="player-chips">
+      <span class="chip" onclick="selectPresetName('Player 1')">Player 1</span>
       <span class="chip" onclick="selectPresetName('Player 2')">Player 2</span>
       <span class="chip" onclick="selectPresetName('Player 3')">Player 3</span>
       <span class="chip" onclick="selectPresetName('Player 4')">Player 4</span>
@@ -452,7 +462,7 @@
   <!-- 4. PLAYER WAITING ROOM -->
   <div class="app-card hidden" id="waitingScreen">
     <h2>You're In! 🎉</h2>
-    <p class="subtitle" id="waitingText">Waiting for Round 1 to begin...</p>
+    <p class="subtitle" id="waitingText">Waiting for the Host to start Round 1...</p>
     <button class="btn btn-blue" onclick="promptNicknameChange()">✏️ Change My Nickname</button>
     <button class="btn btn-purple" onclick="triggerBuzzerSound()">🔔 Test Buzzer Sound</button>
   </div>
@@ -474,12 +484,17 @@
       <div class="strike-slot" id="st3">X</div>
     </div>
 
-    <!-- Answer Board -->
+    <!-- Answer Board (Host can also tap any slot to manually reveal) -->
     <div class="board" id="boardContainer"></div>
 
     <!-- Live Buzzer Status & Automatic Countdown -->
     <div class="buzzer-status" id="buzzerStatusText">Buzzers are OPEN!</div>
     <div class="timer-pill hidden" id="turnTimerBadge">⏱ 15s left to answer</div>
+
+    <!-- Host Screen Notice (Host monitors without competing in the 6 player slots) -->
+    <div class="host-banner hidden" id="hostSpectatorBanner">
+      👑 HOST VIEW — Automatic buzzer lockout & turn rotation active for your 6 players.
+    </div>
 
     <!-- Temporary Lockout Notice while active player types -->
     <div class="lockout-banner hidden" id="lockoutBox">
@@ -488,33 +503,35 @@
 
     <!-- Round-Wide Lockout Notice after player has already used their turn in this round -->
     <div class="round-done-banner hidden" id="alreadyBuzzedBox">
-      ✅ You already took your turn in this round! Other family members can now buzz in for the remaining answers.
+      ✅ You already took your turn in this round! Other players can now buzz in for the remaining answers.
     </div>
 
-    <!-- Player Buzzer Button -->
+    <!-- Player Buzzer Button (Shown only to the 6 Players, hidden for Host) -->
     <button class="huge-buzzer" id="buzzButton" onclick="pressBuzzer()">🚨 BUZZ IN TO TYPE!</button>
 
-    <!-- Active Turn Typing Box -->
+    <!-- Active Turn Typing Box (Only Visible to Fastest Buzzer) -->
     <div class="hidden" id="answerInputBox">
       <p style="color:#fde047; font-weight:800; margin-bottom:8px;">⚡ YOUR TURN! Type Your Answer Before Time Runs Out:</p>
       <input type="text" id="oneWordInput" placeholder="Type answer here..." autocomplete="off" />
       <button class="btn btn-green" onclick="submitTypedAnswer()">✅ Submit Answer</button>
     </div>
 
-    <!-- Optional Override Controls -->
+    <!-- Host Control Panel (Manual overrides if ever needed) -->
     <div class="hidden" id="hostGameControls">
-      <p style="font-size:0.8rem; color:#93c5fd; margin-bottom:6px;">Auto-Pilot Active (Optional overrides):</p>
+      <p style="font-size:0.8rem; color:#93c5fd; margin-bottom:6px;">Host Controls (Tap any answer slot above to manually reveal):</p>
       <div class="host-grid">
-        <button class="btn btn-purple" onclick="toggleMusic()">🎵 Music On/Off</button>
-        <button class="btn btn-gold" onclick="hostNextRound()">⏭ Skip to Next Round</button>
+        <button class="btn btn-blue" onclick="hostUnlockBuzzers()">🔓 Unlock Buzzers</button>
+        <button class="btn btn-red" onclick="hostAddStrike()">❌ Add Manual Strike</button>
+        <button class="btn btn-purple" onclick="toggleMusic()">🎵 Theme Music</button>
+        <button class="btn btn-gold" onclick="hostNextRound()">➡ Next Round</button>
       </div>
     </div>
 
-    <!-- Live Family Scoreboard -->
+    <!-- Live 6-Player Scoreboard -->
     <div class="leaderboard">
       <div class="leaderboard-title">
-        🏆 FAMILY LEADERBOARD (✅ = Already Buzzed This Round)
-        <button class="rename-link" onclick="promptNicknameChange()">✏️ Edit Nickname</button>
+        🏆 6-PLAYER LEADERBOARD (✅ = Already Buzzed This Round)
+        <button class="rename-link" id="editNicknameBtn" onclick="promptNicknameChange()">✏️ Edit Nickname</button>
       </div>
       <div id="scoreboardList"></div>
     </div>
@@ -810,18 +827,17 @@
     }
 
     /* =========================================================================
-       100% AUTOMATED MULTIPLAYER ENGINE
-       - 1st player buzzes in -> locks out all others -> types answer
-       - After answering (or timeout) -> buzzer reopens ONLY for players who haven't
-         buzzed yet in this round!
-       - Once all connected players have taken their turn in the round (or 3 strikes
-         or all 5 answers revealed) -> system automatically advances to next round!
+       DEDICATED HOST + 6 PLAYERS MULTIPLAYER ENGINE
+       - You are the dedicated Host (0/6 slots used by Host -> all 6 slots open!)
+       - 1st player buzzes in -> locks out other 5 players -> types answer
+       - After answering (or 15s timeout) -> 1st player is locked out for that round,
+         buzzer reopens automatically for remaining players who haven't buzzed yet!
        ========================================================================= */
     const MAX_PLAYERS = 6;
     const ANSWER_TIME_LIMIT = 15;
-    let isRoomCreator = false;
+    let isHost = false;
     let myId = "";
-    let myName = "Player 1";
+    let myName = "";
     let roomCode = "";
     let peer = null;
     let connections = [];
@@ -835,10 +851,10 @@
       strikes: 0,
       buzzedPlayerId: null,
       buzzedPlayerName: null,
-      buzzedThisRound: [], // Tracks every player ID who already took a turn in current round
+      buzzedThisRound: [],
       secondsLeft: 0,
       roundTransitioning: false,
-      players: {} // { playerId: { name: "Nickname", score: 0 } }
+      players: {} // Holds up to 6 Players (Host is separate)
     };
 
     function showOnly(screenId) {
@@ -854,25 +870,15 @@
       return code;
     }
 
-    /* --- ROOM CREATOR (PLAYER 1) FLOW --- */
+    /* --- DEDICATED HOST FLOW (DOES NOT OCCUPY ANY OF THE 6 PLAYER SLOTS) --- */
     function startHostLobby() {
       unlockAudio();
-      isRoomCreator = true;
-      myId = "P_CREATOR";
-      myName = "Jerome";
+      isHost = true;
+      myId = "HOST_DEVICE";
       roomCode = generateRoomCode();
       document.getElementById('displayRoomCode').textContent = roomCode;
-      gameState.players[myId] = { name: myName, score: 0 };
       updateLobbyPlayers();
       showOnly('hostLobbyScreen');
-
-      document.getElementById('creatorNicknameInput').addEventListener('input', e => {
-        const val = e.target.value.trim().slice(0, 18) || "Player 1";
-        myName = val;
-        gameState.players[myId].name = myName;
-        updateLobbyPlayers();
-        broadcastState('SYNC');
-      });
 
       if (typeof Peer !== 'undefined') {
         peer = new Peer('JOFF-' + roomCode);
@@ -891,9 +897,9 @@
       const msg = `🎉 Join *JEROME OKOLI FAMILY FEUD — SEASON 1*!
 
 1. Open: ${url}
-2. Tap *Join Family Room*
+2. Tap *Join as a Player*
 3. Enter Room Code: *${roomCode}*
-4. Type your nickname (6 family players, 1 turn per player per round)!`;
+4. Pick any of the 6 player slots and type your nickname!`;
       navigator.clipboard.writeText(msg).then(() => {
         alert("WhatsApp invite copied! Paste it in your family group chat.");
       }).catch(() => {
@@ -907,6 +913,9 @@ Share link: " + url);
       loadRoundState(0);
       showOnly('gameScreen');
       document.getElementById('hostGameControls').classList.remove('hidden');
+      document.getElementById('hostSpectatorBanner').classList.remove('hidden');
+      document.getElementById('buzzButton').classList.add('hidden');
+      document.getElementById('editNicknameBtn').classList.add('hidden');
       broadcastState('START_GAME');
     }
 
@@ -917,7 +926,7 @@ Share link: " + url);
       gameState.strikes = 0;
       gameState.buzzedPlayerId = null;
       gameState.buzzedPlayerName = null;
-      gameState.buzzedThisRound = []; // Reset round turn tracker for the new round
+      gameState.buzzedThisRound = [];
       gameState.secondsLeft = 0;
       gameState.roundTransitioning = false;
       renderGameUI();
@@ -972,7 +981,6 @@ Share link: " + url);
     }
 
     function processBuzzerAttempt(playerId, fallbackName) {
-      // Block if someone is currently typing, round is transitioning, OR this player already buzzed in this round
       if (
         gameState.buzzedPlayerId ||
         gameState.roundTransitioning ||
@@ -983,7 +991,7 @@ Share link: " + url);
 
       gameState.buzzedPlayerId = playerId;
       gameState.buzzedPlayerName = (gameState.players[playerId] && gameState.players[playerId].name) || fallbackName;
-      gameState.buzzedThisRound.push(playerId); // Lock this player out from buzzing again in this round!
+      gameState.buzzedThisRound.push(playerId);
       gameState.secondsLeft = ANSWER_TIME_LIMIT;
 
       triggerBuzzerSound();
@@ -1001,7 +1009,6 @@ Share link: " + url);
         }
         gameState.secondsLeft--;
         if (gameState.secondsLeft <= 0) {
-          // Time expired! Assign strike, keep this player locked out for this round, and open buzzer for others
           clearTurnTimer();
           gameState.buzzedPlayerId = null;
           gameState.buzzedPlayerName = null;
@@ -1061,10 +1068,51 @@ Share link: " + url);
       const entries = Object.values(gameState.players);
       document.getElementById('playerCount').textContent = entries.length;
       const list = document.getElementById('lobbyPlayerList');
-      list.innerHTML = entries.map(p => `<span class="chip">${p.name}</span>`).join('');
+      if (entries.length === 0) {
+        list.innerHTML = `<span style="opacity:0.6; font-size:0.9rem;">Waiting for your 6 family members to join...</span>`;
+      } else {
+        list.innerHTML = entries.map(p => `<span class="chip">${p.name}</span>`).join('');
+      }
     }
 
-    /* --- PLAYERS 2–6 JOIN FLOW --- */
+    /* --- HOST MANUAL OVERRIDES (OPTIONAL) --- */
+    function hostRevealSlot(idx) {
+      if (!isHost) return;
+      gameState.revealed[idx] = !gameState.revealed[idx];
+      if (gameState.revealed[idx]) playCorrectDing();
+      renderGameUI();
+      broadcastState('CORRECT');
+      checkRoundCompletion();
+    }
+
+    function hostUnlockBuzzers() {
+      if (!isHost) return;
+      clearTurnTimer();
+      gameState.buzzedPlayerId = null;
+      gameState.buzzedPlayerName = null;
+      gameState.secondsLeft = 0;
+      renderGameUI();
+      broadcastState('SYNC');
+    }
+
+    function hostAddStrike() {
+      if (!isHost) return;
+      recordAutomaticStrike();
+    }
+
+    function hostNextRound() {
+      if (!isHost) return;
+      if (autoAdvanceTimeout) clearTimeout(autoAdvanceTimeout);
+      if (gameState.roundIdx < ROUNDS_DATA.length - 1) {
+        loadRoundState(gameState.roundIdx + 1);
+        broadcastState('SYNC');
+      } else {
+        showChampionScreen();
+        broadcastState('GAME_OVER');
+      }
+    }
+
+    /* --- PLAYERS 1–6 JOIN FLOW --- */
     function openJoinScreen() {
       unlockAudio();
       showOnly('joinScreen');
@@ -1087,7 +1135,7 @@ Share link: " + url);
       myId = "P_" + Math.random().toString(36).substring(2, 9);
 
       showOnly('waitingScreen');
-      document.getElementById('waitingText').textContent = `Connected as "${myName}". Waiting for Round 1 to begin...`;
+      document.getElementById('waitingText').textContent = `Connected as "${myName}". Waiting for the Host to start Round 1...`;
 
       peer = new Peer();
       peer.on('open', () => {
@@ -1097,7 +1145,7 @@ Share link: " + url);
         });
         hostConn.on('data', msg => {
           if (msg.type === 'ROOM_FULL') {
-            alert("Sorry! All 6 family player slots in this room are already full.");
+            alert("Sorry! All 6 player slots in this room are already full.");
             showOnly('joinScreen');
             return;
           }
@@ -1119,21 +1167,14 @@ Share link: " + url);
 
     /* --- CHANGE NICKNAME AT ANY TIME --- */
     function promptNicknameChange() {
+      if (isHost) return;
       const updated = prompt("Enter your new nickname:", myName);
       if (!updated || !updated.trim()) return;
       myName = updated.trim().slice(0, 18);
 
-      document.getElementById('waitingText').textContent = `Connected as "${myName}". Waiting for Round 1 to begin...`;
+      document.getElementById('waitingText').textContent = `Connected as "${myName}". Waiting for the Host to start Round 1...`;
 
-      if (isRoomCreator) {
-        if (myId in gameState.players) {
-          gameState.players[myId].name = myName;
-          if (gameState.buzzedPlayerId === myId) gameState.buzzedPlayerName = myName;
-          updateLobbyPlayers();
-          renderGameUI();
-          broadcastState('SYNC');
-        }
-      } else if (hostConn && hostConn.open) {
+      if (hostConn && hostConn.open) {
         hostConn.send({ type: 'RENAME', id: myId, name: myName });
       }
     }
@@ -1142,6 +1183,7 @@ Share link: " + url);
     function pressBuzzer() {
       unlockAudio();
       if (
+        isHost ||
         gameState.buzzedPlayerId ||
         gameState.roundTransitioning ||
         gameState.buzzedThisRound.includes(myId)
@@ -1149,9 +1191,7 @@ Share link: " + url);
         return;
       }
 
-      if (isRoomCreator) {
-        processBuzzerAttempt(myId, myName);
-      } else if (hostConn && hostConn.open) {
+      if (hostConn && hostConn.open) {
         document.getElementById('buzzButton').disabled = true;
         hostConn.send({ type: 'BUZZ', id: myId, name: myName });
       }
@@ -1164,11 +1204,7 @@ Share link: " + url);
       if (!fullClean) return;
       input.value = '';
 
-      if (isRoomCreator) {
-        if (gameState.buzzedPlayerId === myId) {
-          evaluateAnswer(myId, fullClean, firstWord);
-        }
-      } else if (hostConn && hostConn.open) {
+      if (hostConn && hostConn.open) {
         hostConn.send({ type: 'ANSWER', id: myId, word: fullClean, firstWord: firstWord });
       }
     }
@@ -1196,7 +1232,6 @@ Share link: " + url);
         if (playerId in gameState.players) {
           gameState.players[playerId].score += pts;
         }
-        // Release active turn so remaining players (who haven't buzzed yet) can buzz in!
         gameState.buzzedPlayerId = null;
         gameState.buzzedPlayerName = null;
         gameState.secondsLeft = 0;
@@ -1205,23 +1240,10 @@ Share link: " + url);
         broadcastState('CORRECT');
         checkRoundCompletion();
       } else {
-        // Wrong answer: record strike and release active turn for remaining players
         gameState.buzzedPlayerId = null;
         gameState.buzzedPlayerName = null;
         gameState.secondsLeft = 0;
         recordAutomaticStrike();
-      }
-    }
-
-    function hostNextRound() {
-      if (!isRoomCreator) return;
-      if (autoAdvanceTimeout) clearTimeout(autoAdvanceTimeout);
-      if (gameState.roundIdx < ROUNDS_DATA.length - 1) {
-        loadRoundState(gameState.roundIdx + 1);
-        broadcastState('SYNC');
-      } else {
-        showChampionScreen();
-        broadcastState('GAME_OVER');
       }
     }
 
@@ -1248,6 +1270,7 @@ Share link: " + url);
       roundObj.answers.forEach((ans, i) => {
         const div = document.createElement('div');
         div.className = 'slot' + (gameState.revealed[i] ? ' revealed' : '');
+        if (isHost) div.onclick = () => hostRevealSlot(i);
         if (gameState.revealed[i]) {
           div.innerHTML = `<span>${ans.word}</span><span class="slot-pts">${ans.pts}</span>`;
         } else {
@@ -1256,7 +1279,6 @@ Share link: " + url);
         board.appendChild(div);
       });
 
-      // Automatic Buzzer, Countdown & Round Turn-Lockout UI
       const statusText = document.getElementById('buzzerStatusText');
       const timerBadge = document.getElementById('turnTimerBadge');
       const lockoutBox = document.getElementById('lockoutBox');
@@ -1265,60 +1287,82 @@ Share link: " + url);
       const buzzBtn = document.getElementById('buzzButton');
       const inputBox = document.getElementById('answerInputBox');
 
-      const iAlreadyBuzzedThisRound = gameState.buzzedThisRound.includes(myId);
-
-      if (gameState.roundTransitioning) {
-        statusText.textContent = "✨ Round Complete! Loading next round automatically...";
-        statusText.style.color = "#ffd700";
-        timerBadge.classList.add('hidden');
-        lockoutBox.classList.add('hidden');
-        alreadyBuzzedBox.classList.add('hidden');
-        buzzBtn.disabled = true;
-        buzzBtn.classList.remove('hidden');
-        inputBox.classList.add('hidden');
-      } else if (gameState.buzzedPlayerId === myId) {
-        // Active player's turn to type
-        statusText.textContent = "⚡ YOUR TURN! EVERYONE ELSE IS LOCKED OUT!";
-        statusText.style.color = "#fde047";
-        timerBadge.textContent = `⏱ ${gameState.secondsLeft}s left to answer`;
-        timerBadge.classList.remove('hidden');
-        lockoutBox.classList.add('hidden');
-        alreadyBuzzedBox.classList.add('hidden');
-        buzzBtn.disabled = true;
+      if (isHost) {
+        // Host Screen View
         buzzBtn.classList.add('hidden');
-        inputBox.classList.remove('hidden');
-      } else if (gameState.buzzedPlayerId) {
-        // Someone else is currently typing
-        statusText.textContent = "🔒 BUZZERS TEMPORARILY LOCKED";
-        statusText.style.color = "#f87171";
-        timerBadge.textContent = `⏱ ${gameState.secondsLeft}s remaining`;
-        timerBadge.classList.remove('hidden');
-        lockedByName.textContent = gameState.buzzedPlayerName || "Another player";
-        lockoutBox.classList.remove('hidden');
+        inputBox.classList.add('hidden');
         alreadyBuzzedBox.classList.add('hidden');
-        buzzBtn.disabled = true;
-        buzzBtn.classList.remove('hidden');
-        inputBox.classList.add('hidden');
-      } else if (iAlreadyBuzzedThisRound) {
-        // Buzzers reopened for the round, but THIS player already used their 1 turn in this round
-        statusText.textContent = "🟢 Buzzers OPEN for remaining family members!";
-        statusText.style.color = "#60a5fa";
-        timerBadge.classList.add('hidden');
-        lockoutBox.classList.add('hidden');
-        alreadyBuzzedBox.classList.remove('hidden');
-        buzzBtn.disabled = true;
-        buzzBtn.classList.remove('hidden');
-        inputBox.classList.add('hidden');
+
+        if (gameState.roundTransitioning) {
+          statusText.textContent = "✨ Round Complete! Advancing to next round...";
+          statusText.style.color = "#ffd700";
+          timerBadge.classList.add('hidden');
+          lockoutBox.classList.add('hidden');
+        } else if (gameState.buzzedPlayerId) {
+          statusText.textContent = `🔒 ${gameState.buzzedPlayerName} BUZZED IN! (Other 5 players locked out)`;
+          statusText.style.color = "#fde047";
+          timerBadge.textContent = `⏱ ${gameState.secondsLeft}s left for ${gameState.buzzedPlayerName}`;
+          timerBadge.classList.remove('hidden');
+          lockoutBox.classList.add('hidden');
+        } else {
+          statusText.textContent = "🚨 Buzzers OPEN for remaining players!";
+          statusText.style.color = "#4ade80";
+          timerBadge.classList.add('hidden');
+          lockoutBox.classList.add('hidden');
+        }
       } else {
-        // Buzzers open and THIS player hasn't buzzed yet in this round
-        statusText.textContent = "🚨 Buzzers are OPEN! Tap to take your turn!";
-        statusText.style.color = "#4ade80";
-        timerBadge.classList.add('hidden');
-        lockoutBox.classList.add('hidden');
-        alreadyBuzzedBox.classList.add('hidden');
-        buzzBtn.disabled = false;
-        buzzBtn.classList.remove('hidden');
-        inputBox.classList.add('hidden');
+        // 6 Players Screen View
+        const iAlreadyBuzzedThisRound = gameState.buzzedThisRound.includes(myId);
+
+        if (gameState.roundTransitioning) {
+          statusText.textContent = "✨ Round Complete! Loading next round automatically...";
+          statusText.style.color = "#ffd700";
+          timerBadge.classList.add('hidden');
+          lockoutBox.classList.add('hidden');
+          alreadyBuzzedBox.classList.add('hidden');
+          buzzBtn.disabled = true;
+          buzzBtn.classList.remove('hidden');
+          inputBox.classList.add('hidden');
+        } else if (gameState.buzzedPlayerId === myId) {
+          statusText.textContent = "⚡ YOUR TURN! EVERYONE ELSE IS LOCKED OUT!";
+          statusText.style.color = "#fde047";
+          timerBadge.textContent = `⏱ ${gameState.secondsLeft}s left to answer`;
+          timerBadge.classList.remove('hidden');
+          lockoutBox.classList.add('hidden');
+          alreadyBuzzedBox.classList.add('hidden');
+          buzzBtn.disabled = true;
+          buzzBtn.classList.add('hidden');
+          inputBox.classList.remove('hidden');
+        } else if (gameState.buzzedPlayerId) {
+          statusText.textContent = "🔒 BUZZERS TEMPORARILY LOCKED";
+          statusText.style.color = "#f87171";
+          timerBadge.textContent = `⏱ ${gameState.secondsLeft}s remaining`;
+          timerBadge.classList.remove('hidden');
+          lockedByName.textContent = gameState.buzzedPlayerName || "Another player";
+          lockoutBox.classList.remove('hidden');
+          alreadyBuzzedBox.classList.add('hidden');
+          buzzBtn.disabled = true;
+          buzzBtn.classList.remove('hidden');
+          inputBox.classList.add('hidden');
+        } else if (iAlreadyBuzzedThisRound) {
+          statusText.textContent = "🟢 Buzzers OPEN for remaining players!";
+          statusText.style.color = "#60a5fa";
+          timerBadge.classList.add('hidden');
+          lockoutBox.classList.add('hidden');
+          alreadyBuzzedBox.classList.remove('hidden');
+          buzzBtn.disabled = true;
+          buzzBtn.classList.remove('hidden');
+          inputBox.classList.add('hidden');
+        } else {
+          statusText.textContent = "🚨 Buzzers are OPEN! Tap to take your turn!";
+          statusText.style.color = "#4ade80";
+          timerBadge.classList.add('hidden');
+          lockoutBox.classList.add('hidden');
+          alreadyBuzzedBox.classList.add('hidden');
+          buzzBtn.disabled = false;
+          buzzBtn.classList.remove('hidden');
+          inputBox.classList.add('hidden');
+        }
       }
 
       renderLeaderboard('scoreboardList');
@@ -1327,6 +1371,10 @@ Share link: " + url);
     function renderLeaderboard(containerId) {
       const container = document.getElementById(containerId);
       const entries = Object.entries(gameState.players).sort((a, b) => b[1].score - a[1].score);
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="lb-row" style="opacity:0.6;">No players connected yet</div>`;
+        return;
+      }
       container.innerHTML = entries.map(([pid, p], idx) => {
         const doneTag = gameState.buzzedThisRound.includes(pid) ? " ✅" : "";
         return `<div class="lb-row"><span>${idx + 1}. ${p.name}${doneTag}</span><span style="color:#ffd700;">${p.score} pts</span></div>`;
