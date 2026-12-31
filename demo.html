@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jerome Okoli Family Feud — 3-Round Demo</title>
-  <!-- PeerJS for Live Multi-Phone Room Codes & Automatic Turn Rotation -->
-  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <!-- Dual-CDN PeerJS Loader for Reliable Multi-Phone Connection -->
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+          onerror="var s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);"></script>
   <style>
     /* === GAME SHOW DECORATIONS & THEME (CSS) === */
     * {
@@ -51,6 +52,18 @@
       text-transform: uppercase;
     }
 
+    .net-status {
+      display: inline-block;
+      background: #060b1d;
+      border: 1px solid #38bdf8;
+      color: #7dd3fc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
     h1 {
       color: #ffd700;
       font-size: 1.5rem;
@@ -71,7 +84,7 @@
       color: #93c5fd;
       font-size: 0.9rem;
       font-weight: 600;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .hidden {
@@ -135,13 +148,13 @@
       border: 2px dashed #ffd700;
       border-radius: 12px;
       padding: 14px;
-      margin: 12px 0;
+      margin: 10px 0;
       font-size: 1.2rem;
     }
 
     .room-badge strong {
       color: #4ade80;
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       letter-spacing: 3px;
     }
 
@@ -437,15 +450,16 @@
     <div class="demo-badge">Practice Demo Mode</div>
     <h1>JEROME OKOLI FAMILY FEUD — DEMO</h1>
     <p class="subtitle">3 Practice Rounds • 1 Host + 6 Family Players • Automatic Lockout & Rotation</p>
-    <button class="btn btn-gold" onclick="startHostLobby()">👑 I am the Host (Create Demo Room)</button>
-    <button class="btn btn-blue" onclick="openJoinScreen()">📱 Join Demo as a Player (Slots 1–6)</button>
-    <button class="btn btn-purple" id="musicBtnLanding" onclick="toggleMusic()">🎵 Toggle Theme Music</button>
+    <button type="button" class="btn btn-gold" onclick="startHostLobby()">👑 I am the Host (Create Demo Room)</button>
+    <button type="button" class="btn btn-blue" onclick="openJoinScreen()">📱 Join Demo as a Player (Slots 1–6)</button>
+    <button type="button" class="btn btn-purple" id="musicBtnLanding" onclick="toggleMusic()">🎵 Toggle Theme Music</button>
   </div>
 
-  <!-- 2. HOST CONTROL LOBBY (HOST DOES NOT TAKE UP ONE OF THE 6 PLAYER SLOTS) -->
+  <!-- 2. HOST CONTROL LOBBY -->
   <div class="app-card hidden" id="hostLobbyScreen">
     <div class="demo-badge">3-Round Practice Demo</div>
     <h2>👑 Host Demo Control Lobby</h2>
+    <div class="net-status" id="hostNetStatus">⏳ Opening live room connection...</div>
     <div class="room-badge">
       DEMO ROOM CODE: <strong id="displayRoomCode">----</strong>
     </div>
@@ -453,9 +467,10 @@
     <div class="player-chips" id="lobbyPlayerList">
       <span style="opacity:0.6; font-size:0.9rem;">Waiting for your 6 family members to join...</span>
     </div>
-    <button class="btn btn-green" onclick="copyWhatsAppInvite()">📋 Copy WhatsApp Demo Invite</button>
-    <button class="btn btn-gold" onclick="hostStartGame()">🚀 START 3-ROUND DEMO — ROUND 1</button>
-    <button class="btn btn-purple" id="musicBtnLobby" onclick="toggleMusic()">🎵 Toggle Theme Music</button>
+    <button type="button" class="btn btn-green" onclick="copyWhatsAppInvite()">📋 Copy WhatsApp Demo Invite</button>
+    <button type="button" class="btn btn-gold" onclick="hostStartGame()">🚀 START 3-ROUND DEMO — ROUND 1</button>
+    <button type="button" class="btn btn-blue" onclick="addTestPracticePlayer()">🧪 Add Solo Test Player (Preview Game)</button>
+    <button type="button" class="btn btn-purple" id="musicBtnLobby" onclick="toggleMusic()">🎵 Toggle Theme Music</button>
   </div>
 
   <!-- 3. PLAYER JOIN SCREEN (ALL 6 FAMILY MEMBERS) -->
@@ -473,16 +488,18 @@
       <span class="chip" onclick="selectPresetName('Player 6')">Player 6</span>
     </div>
     <input type="text" id="playerNameInput" placeholder="Type Your Nickname..." maxlength="18" />
-    <button class="btn btn-blue" onclick="joinLiveGame()">Join Practice Demo</button>
+    <button type="button" class="btn btn-blue" onclick="joinLiveGame()">Join Practice Demo</button>
+    <button type="button" class="btn btn-purple" onclick="showOnly('landingScreen')">⬅ Back</button>
   </div>
 
   <!-- 4. PLAYER WAITING ROOM -->
   <div class="app-card hidden" id="waitingScreen">
     <div class="demo-badge">Practice Demo Mode</div>
-    <h2>You're In! 🎉</h2>
-    <p class="subtitle" id="waitingText">Waiting for the Host to start Demo Round 1...</p>
-    <button class="btn btn-blue" onclick="promptNicknameChange()">✏️ Change My Nickname</button>
-    <button class="btn btn-purple" onclick="triggerBuzzerSound()">🔔 Test Buzzer Sound</button>
+    <h2 id="waitingHeading">Connecting to Host... ⏳</h2>
+    <div class="net-status" id="playerNetStatus">⏳ Connecting to room...</div>
+    <p class="subtitle" id="waitingText">Please wait while we connect to the Host's room...</p>
+    <button type="button" class="btn btn-blue" onclick="promptNicknameChange()">✏️ Change My Nickname</button>
+    <button type="button" class="btn btn-purple" onclick="triggerBuzzerSound()">🔔 Test Buzzer Sound</button>
   </div>
 
   <!-- 5. ACTIVE GAME SCREEN -->
@@ -502,7 +519,7 @@
       <div class="strike-slot" id="st3">X</div>
     </div>
 
-    <!-- Answer Board (Host can also tap any slot to manually reveal) -->
+    <!-- Answer Board -->
     <div class="board" id="boardContainer"></div>
 
     <!-- Live Buzzer Status & Automatic Countdown -->
@@ -514,34 +531,34 @@
       👑 HOST VIEW — Automatic buzzer lockout & turn rotation active for your 6 players.
     </div>
 
-    <!-- Temporary Lockout Notice while active player types -->
+    <!-- Temporary Lockout Notice -->
     <div class="lockout-banner hidden" id="lockoutBox">
       🔒 WAIT YOUR TURN! <span id="lockedByName">Someone</span> buzzed in first and has 15s to type...
     </div>
 
-    <!-- Round-Wide Lockout Notice after player has already used their turn in this round -->
+    <!-- Round-Wide Lockout Notice -->
     <div class="round-done-banner hidden" id="alreadyBuzzedBox">
       ✅ You already took your turn in this round! Other players can now buzz in for the remaining answers.
     </div>
 
-    <!-- Player Buzzer Button (Shown only to the 6 Players, hidden for Host) -->
-    <button class="huge-buzzer" id="buzzButton" onclick="pressBuzzer()">🚨 BUZZ IN TO TYPE!</button>
+    <!-- Player Buzzer Button -->
+    <button type="button" class="huge-buzzer" id="buzzButton" onclick="pressBuzzer()">🚨 BUZZ IN TO TYPE!</button>
 
-    <!-- Active Turn Typing Box (Only Visible to Fastest Buzzer) -->
+    <!-- Active Turn Typing Box -->
     <div class="hidden" id="answerInputBox">
       <p style="color:#fde047; font-weight:800; margin-bottom:8px;">⚡ YOUR TURN! Type Your Answer Before Time Runs Out:</p>
       <input type="text" id="oneWordInput" placeholder="Type answer here..." autocomplete="off" />
-      <button class="btn btn-green" onclick="submitTypedAnswer()">✅ Submit Answer</button>
+      <button type="button" class="btn btn-green" onclick="submitTypedAnswer()">✅ Submit Answer</button>
     </div>
 
     <!-- Host Control Panel -->
     <div class="hidden" id="hostGameControls">
       <p style="font-size:0.8rem; color:#93c5fd; margin-bottom:6px;">Host Controls (Tap any answer slot above to manually reveal):</p>
       <div class="host-grid">
-        <button class="btn btn-blue" onclick="hostUnlockBuzzers()">🔓 Unlock Buzzers</button>
-        <button class="btn btn-red" onclick="hostAddStrike()">❌ Add Manual Strike</button>
-        <button class="btn btn-purple" onclick="toggleMusic()">🎵 Theme Music</button>
-        <button class="btn btn-gold" onclick="hostNextRound()">➡ Next Demo Round</button>
+        <button type="button" class="btn btn-blue" onclick="hostUnlockBuzzers()">🔓 Unlock Buzzers</button>
+        <button type="button" class="btn btn-red" onclick="hostAddStrike()">❌ Add Manual Strike</button>
+        <button type="button" class="btn btn-purple" onclick="toggleMusic()">🎵 Theme Music</button>
+        <button type="button" class="btn btn-gold" onclick="hostNextRound()">➡ Next Demo Round</button>
       </div>
     </div>
 
@@ -549,7 +566,7 @@
     <div class="leaderboard">
       <div class="leaderboard-title">
         🏆 6-PLAYER DEMO SCOREBOARD (✅ = Already Buzzed This Round)
-        <button class="rename-link" id="editNicknameBtn" onclick="promptNicknameChange()">✏️ Edit Nickname</button>
+        <button type="button" class="rename-link" id="editNicknameBtn" onclick="promptNicknameChange()">✏️ Edit Nickname</button>
       </div>
       <div id="scoreboardList"></div>
     </div>
@@ -564,7 +581,7 @@
       <div class="leaderboard-title">FINAL DEMO STANDINGS</div>
       <div id="finalScoreboardList"></div>
     </div>
-    <button class="btn btn-gold" onclick="location.reload()">🔄 Restart 3-Round Demo</button>
+    <button type="button" class="btn btn-gold" onclick="location.reload()">🔄 Restart 3-Round Demo</button>
   </div>
 
   <script>
@@ -605,7 +622,7 @@
     ];
 
     /* =========================================================================
-       BUILT-IN SOUND EFFECTS & THEME MUSIC (WEB AUDIO API)
+       SAFE BUILT-IN SOUND EFFECTS & THEME MUSIC (NEVER BLOCKS UI)
        ========================================================================= */
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
@@ -613,22 +630,28 @@
     let musicPlaying = false;
 
     function unlockAudio() {
-      if (!audioCtx) audioCtx = new AudioCtx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      try {
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
     }
 
     function playTone(freq, type, duration, delay = 0, vol = 0.25) {
-      unlockAudio();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(audioCtx.currentTime + delay);
-      osc.stop(audioCtx.currentTime + delay + duration);
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
     }
 
     function triggerBuzzerSound() {
@@ -654,11 +677,11 @@
       if (musicPlaying) {
         clearInterval(musicTimer);
         musicPlaying = false;
-        updateMusicLabels("🎵 Theme Music");
+        updateMusicLabels("🎵 Toggle Theme Music");
         return;
       }
       musicPlaying = true;
-      updateMusicLabels("⏸ Stop Music");
+      updateMusicLabels("⏸ Stop Theme Music");
       const melody = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
       let step = 0;
       musicTimer = setInterval(() => {
@@ -676,10 +699,21 @@
     }
 
     /* =========================================================================
-       DEDICATED HOST + 6 PLAYERS MULTIPLAYER ENGINE
+       DEDICATED HOST + 6 PLAYERS MULTIPLAYER ENGINE WITH GOOGLE STUN SERVERS
        ========================================================================= */
     const MAX_PLAYERS = 6;
     const ANSWER_TIME_LIMIT = 15;
+    const PEER_CONFIG = {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun3.l.google.com:19302' }
+        ]
+      }
+    };
+
     let isHost = false;
     let myId = "";
     let myName = "";
@@ -722,11 +756,28 @@
       myId = "HOST_DEVICE";
       roomCode = generateRoomCode();
       document.getElementById('displayRoomCode').textContent = roomCode;
+      const statusBadge = document.getElementById('hostNetStatus');
+      statusBadge.textContent = "⏳ Opening live room connection...";
+      statusBadge.style.borderColor = "#38bdf8";
+      statusBadge.style.color = "#7dd3fc";
+
       updateLobbyPlayers();
       showOnly('hostLobbyScreen');
 
-      if (typeof Peer !== 'undefined') {
-        peer = new Peer('JOFF-DEMO-' + roomCode);
+      if (typeof Peer === 'undefined') {
+        statusBadge.textContent = "⚠️ Offline Preview Mode (Check internet for multi-phone play)";
+        statusBadge.style.borderColor = "#f59e0b";
+        statusBadge.style.color = "#fde047";
+        return;
+      }
+
+      try {
+        peer = new Peer('JOFF-DEMO-' + roomCode, PEER_CONFIG);
+        peer.on('open', () => {
+          statusBadge.textContent = "🟢 Room Online! Ready for your 6 family members to join.";
+          statusBadge.style.borderColor = "#4ade80";
+          statusBadge.style.color = "#4ade80";
+        });
         peer.on('connection', conn => {
           connections.push(conn);
           conn.on('data', data => handleRoomEngineReceive(conn, data));
@@ -734,23 +785,40 @@
             connections = connections.filter(c => c !== conn);
           });
         });
+        peer.on('error', err => {
+          statusBadge.textContent = "⚠️ Connection notice: " + (err.type || "Network issue") + ". Tap Back & retry if players can't join.";
+          statusBadge.style.borderColor = "#f87171";
+          statusBadge.style.color = "#fca5a5";
+        });
+      } catch (e) {
+        statusBadge.textContent = "⚠️ Could not open network room: " + e.message;
       }
+    }
+
+    function addTestPracticePlayer() {
+      const count = Object.keys(gameState.players).length;
+      if (count >= MAX_PLAYERS) {
+        alert("All 6 player slots are already filled!");
+        return;
+      }
+      const botNum = count + 1;
+      gameState.players["TEST_BOT_" + botNum] = { name: "Test Player " + botNum, score: 0 };
+      updateLobbyPlayers();
+      broadcastState('SYNC');
     }
 
     function copyWhatsAppInvite() {
       const url = window.location.href;
-      const msg = `🎉 Join *JEROME OKOLI FAMILY FEUD — 3-ROUND PRACTICE DEMO*!
-
-1. Open: ${url}
-2. Tap *Join Demo as a Player*
-3. Enter Demo Room Code: *${roomCode}*
-4. Pick any of the 6 player slots and type your nickname!`;
-      navigator.clipboard.writeText(msg).then(() => {
-        alert("WhatsApp Demo invite copied! Paste it in your family group chat.");
-      }).catch(() => {
-        alert("Demo Room Code: " + roomCode + "
-Share link: " + url);
-      });
+      const msg = `🎉 Join *JEROME OKOLI FAMILY FEUD — 3-ROUND PRACTICE DEMO*!\n\n1. Open: ${url}\n2. Tap *Join Demo as a Player*\n3. Enter Demo Room Code: *${roomCode}*\n4. Pick any of the 6 player slots and type your nickname!`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(() => {
+          alert("WhatsApp Demo invite copied! Paste it in your family group chat.");
+        }).catch(() => {
+          prompt("Copy this invite message for WhatsApp:", msg);
+        });
+      } else {
+        prompt("Copy this invite message for WhatsApp:", msg);
+      }
     }
 
     function hostStartGame() {
@@ -979,13 +1047,28 @@ Share link: " + url);
       roomCode = codeInput;
       myId = "P_" + Math.random().toString(36).substring(2, 9);
 
+      const pStatus = document.getElementById('playerNetStatus');
+      pStatus.textContent = "⏳ Connecting to Host room " + roomCode + "...";
+      pStatus.style.borderColor = "#38bdf8";
+      pStatus.style.color = "#7dd3fc";
+      document.getElementById('waitingHeading').textContent = "Connecting to Host... ⏳";
+      document.getElementById('waitingText').textContent = `Joining as "${myName}"...`;
       showOnly('waitingScreen');
-      document.getElementById('waitingText').textContent = `Connected as "${myName}". Waiting for the Host to start Demo Round 1...`;
 
-      peer = new Peer();
+      if (typeof Peer === 'undefined') {
+        pStatus.textContent = "⚠️ Network library failed to load. Check internet and refresh.";
+        return;
+      }
+
+      peer = new Peer(PEER_CONFIG);
       peer.on('open', () => {
-        hostConn = peer.connect('JOFF-DEMO-' + roomCode);
+        hostConn = peer.connect('JOFF-DEMO-' + roomCode, { reliable: true });
         hostConn.on('open', () => {
+          pStatus.textContent = "🟢 Connected to Host Room " + roomCode + "!";
+          pStatus.style.borderColor = "#4ade80";
+          pStatus.style.color = "#4ade80";
+          document.getElementById('waitingHeading').textContent = "You're In! 🎉";
+          document.getElementById('waitingText').textContent = `Connected as "${myName}". Waiting for the Host to start Demo Round 1...`;
           hostConn.send({ type: 'JOIN', id: myId, name: myName });
         });
         hostConn.on('data', msg => {
@@ -1007,6 +1090,13 @@ Share link: " + url);
           }
           renderGameUI();
         });
+      });
+
+      peer.on('error', err => {
+        pStatus.textContent = "🔴 Could not find Room " + roomCode + " (" + (err.type || "Check code") + ")";
+        pStatus.style.borderColor = "#f87171";
+        pStatus.style.color = "#fca5a5";
+        document.getElementById('waitingText').textContent = "Double-check that the Host has the Demo Lobby open and try again.";
       });
     }
 
