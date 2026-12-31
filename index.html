@@ -4,545 +4,1344 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jerome Okoli Family Feud — Season 1</title>
+  <!-- PeerJS for Live Multi-Phone Room Codes & Automatic Turn Rotation -->
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0b132b; color: #fff; text-align: center; padding: 14px; }
-    .card { max-width: 500px; margin: 0 auto; background: #1c2541; padding: 18px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
-    h1 { color: #fca311; margin-top: 0; font-size: 1.5rem; }
-    .hidden { display: none !important; }
-    button { width: 100%; padding: 14px; margin: 8px 0; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; }
-    .btn-gold { background: #fca311; color: #000; }
-    .btn-blue { background: #3a86ff; color: #fff; }
-    .btn-red { background: #e63946; color: #fff; font-size: 1.4rem; padding: 22px; }
-    .btn-green { background: #2a9d8f; color: #fff; }
-    .btn-outline { background: transparent; border: 2px solid #5bc0be; color: #5bc0be; }
-    input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: none; font-size: 1rem; text-align: center; }
-    .board { display: grid; gap: 8px; margin: 14px 0; }
-    .slot { background: #0b132b; border: 2px solid #3a506b; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; font-weight: bold; cursor: pointer; }
-    .slot.revealed { background: #2a9d8f; border-color: #fff; }
-    .strikes { font-size: 1.8rem; color: #e63946; letter-spacing: 6px; margin: 6px 0; min-height: 36px; }
-    .pill { display: inline-block; background: #3a506b; color: #fff; padding: 8px 14px; border-radius: 20px; margin: 4px; font-size: 0.9rem; border: 1px solid #5bc0be; cursor: pointer; }
-    .buzzer-banner { background: #fca311; color: #000; padding: 12px; border-radius: 8px; font-weight: bold; margin: 10px 0; }
-    .feedback-banner { background: #3a506b; color: #fff; padding: 10px; border-radius: 8px; font-size: 0.95rem; margin: 8px 0; }
-    .guess-box { background: #0b132b; padding: 14px; border-radius: 12px; border: 2px solid #fca311; margin: 10px 0; }
+    /* === GAME SHOW DECORATIONS & THEME (CSS) === */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e3a8a 0%, #090e24 85%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .app-card {
+      width: 100%;
+      max-width: 620px;
+      background: rgba(12, 22, 54, 0.95);
+      border: 3px solid #f5b800;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 0 30px rgba(245, 184, 0, 0.35), inset 0 0 15px rgba(59, 130, 246, 0.25);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      color: #ffd700;
+      font-size: 1.55rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      color: #ffd700;
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #93c5fd;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 15px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.2s ease;
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047, #eab308);
+      color: #090e24;
+      box-shadow: 0 4px 0 #a16207;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #0369a1;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      color: #052e16;
+      box-shadow: 0 4px 0 #15803d;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #f87171, #dc2626);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #991b1b;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #c084fc, #7e22ce);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #581c87;
+    }
+
+    /* Room Code & Lobby */
+    .room-badge {
+      background: #060b1d;
+      border: 2px dashed #ffd700;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+      font-size: 1.2rem;
+    }
+
+    .room-badge strong {
+      color: #4ade80;
+      font-size: 1.6rem;
+      letter-spacing: 3px;
+    }
+
+    .player-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 12px 0 18px;
+    }
+
+    .chip {
+      background: #1e3a8a;
+      border: 1px solid #60a5fa;
+      padding: 7px 15px;
+      border-radius: 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      background: #2563eb;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: 2px solid #60a5fa;
+      background: #060b1d;
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #ffd700;
+    }
+
+    /* Game Screen Header & Scoreboard */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #060b1d;
+      border: 1px solid #3b82f6;
+      border-radius: 10px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #ffd700;
+    }
+
+    .question-banner {
+      background: linear-gradient(180deg, #0f172a, #060b1d);
+      border: 2px solid #ffd700;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .question-banner h3 {
+      font-size: 1.1rem;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+
+    /* Strikes */
+    .strikes-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .strike-slot {
+      width: 34px;
+      height: 34px;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: transparent;
+      background: #060b1d;
+    }
+
+    .strike-slot.on {
+      border-color: #ef4444;
+      background: #7f1d1d;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.8);
+    }
+
+    /* Survey Board */
+    .board {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .slot {
+      background: linear-gradient(180deg, #1d4ed8, #1e3a8a);
+      border: 2px solid #60a5fa;
+      border-radius: 10px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .slot.revealed {
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      border-color: #fef08a;
+    }
+
+    .slot-num {
+      background: #090e24;
+      color: #ffd700;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-pts {
+      background: #090e24;
+      color: #ffd700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    /* Live Buzzer, Countdown & Lockout Banner */
+    .buzzer-status {
+      font-weight: 800;
+      color: #4ade80;
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .timer-pill {
+      display: inline-block;
+      background: #7f1d1d;
+      border: 2px solid #fca5a5;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .lockout-banner {
+      background: rgba(127, 29, 29, 0.85);
+      border: 2px solid #ef4444;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-weight: 800;
+      color: #fecaca;
+    }
+
+    .round-done-banner {
+      background: rgba(30, 58, 138, 0.9);
+      border: 2px solid #60a5fa;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-weight: 800;
+      color: #bfdbfe;
+    }
+
+    .huge-buzzer {
+      width: 100%;
+      padding: 20px;
+      border-radius: 50px;
+      border: 4px solid #fca5a5;
+      background: radial-gradient(circle, #ef4444, #991b1b);
+      color: #ffffff;
+      font-size: 1.35rem;
+      font-weight: 900;
+      box-shadow: 0 6px 0 #7f1d1d, 0 10px 25px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .huge-buzzer:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .huge-buzzer:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #7f1d1d;
+    }
+
+    .host-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Leaderboard */
+    .leaderboard {
+      background: #060b1d;
+      border: 1px solid #3b82f6;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    .leaderboard-title {
+      color: #ffd700;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-bottom: 1px solid #1e293b;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .lb-row:last-child {
+      border-bottom: none;
+    }
+
+    .rename-link {
+      background: none;
+      border: 1px solid #60a5fa;
+      color: #93c5fd;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    /* Big Red X Overlay */
+    #strikeOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      font-size: 10rem;
+      font-weight: 900;
+      color: #ef4444;
+      text-shadow: 0 0 35px #ff0000;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div id="screen-home">
-      <h1>JEROME OKOLI FAMILY FEUD — SEASON 1</h1>
-      <p>20 Rounds • 1-Word Typed Answers • Live Buzzers on Every Phone</p>
-      <button class="btn-gold" onclick="createRoom()">👑 I am the Host</button>
-      <button class="btn-blue" onclick="showScreen('screen-join')">📱 Join as a Player</button>
+
+  <div id="strikeOverlay">X</div>
+
+  <!-- 1. LANDING SCREEN -->
+  <div class="app-card" id="landingScreen">
+    <h1>JEROME OKOLI FAMILY FEUD — SEASON 1</h1>
+    <p class="subtitle">20 Rounds • 6 Family Players • 1 Turn Per Player Per Round</p>
+    <button class="btn btn-gold" onclick="startHostLobby()">👑 Start Family Room (Player 1)</button>
+    <button class="btn btn-blue" onclick="openJoinScreen()">📱 Join Family Room (Players 2–6)</button>
+    <button class="btn btn-purple" id="musicBtnLanding" onclick="toggleMusic()">🎵 Toggle Theme Music</button>
+  </div>
+
+  <!-- 2. ROOM LOBBY -->
+  <div class="app-card hidden" id="hostLobbyScreen">
+    <h2>Family Room Lobby</h2>
+    <div class="room-badge">
+      ROOM CODE: <strong id="displayRoomCode">----</strong>
+    </div>
+    <input type="text" id="creatorNicknameInput" placeholder="Enter Your Nickname (e.g., Jerome)" maxlength="18" value="Jerome" />
+    <p style="font-weight:700; color:#93c5fd;">Connected Family Players (<span id="playerCount">1</span> / 6)</p>
+    <div class="player-chips" id="lobbyPlayerList">
+      <span class="chip">Jerome</span>
+    </div>
+    <button class="btn btn-green" onclick="copyWhatsAppInvite()">📋 Copy WhatsApp Invite Message</button>
+    <button class="btn btn-gold" onclick="hostStartGame()">🚀 START AUTOMATIC GAME — ROUND 1</button>
+    <button class="btn btn-purple" id="musicBtnLobby" onclick="toggleMusic()">🎵 Toggle Theme Music</button>
+  </div>
+
+  <!-- 3. PLAYER JOIN SCREEN -->
+  <div class="app-card hidden" id="joinScreen">
+    <h2>Join Family Room (Max 6 Players)</h2>
+    <input type="text" id="joinRoomInput" placeholder="Enter 4-Letter Room Code" maxlength="6" style="text-transform:uppercase;" />
+    <p style="font-size:0.85rem; color:#93c5fd; margin-bottom:8px;">Tap a slot below or type any custom nickname of your choice:</p>
+    <div class="player-chips">
+      <span class="chip" onclick="selectPresetName('Player 2')">Player 2</span>
+      <span class="chip" onclick="selectPresetName('Player 3')">Player 3</span>
+      <span class="chip" onclick="selectPresetName('Player 4')">Player 4</span>
+      <span class="chip" onclick="selectPresetName('Player 5')">Player 5</span>
+      <span class="chip" onclick="selectPresetName('Player 6')">Player 6</span>
+    </div>
+    <input type="text" id="playerNameInput" placeholder="Type Your Nickname..." maxlength="18" />
+    <button class="btn btn-blue" onclick="joinLiveGame()">Join Live Game</button>
+  </div>
+
+  <!-- 4. PLAYER WAITING ROOM -->
+  <div class="app-card hidden" id="waitingScreen">
+    <h2>You're In! 🎉</h2>
+    <p class="subtitle" id="waitingText">Waiting for Round 1 to begin...</p>
+    <button class="btn btn-blue" onclick="promptNicknameChange()">✏️ Change My Nickname</button>
+    <button class="btn btn-purple" onclick="triggerBuzzerSound()">🔔 Test Buzzer Sound</button>
+  </div>
+
+  <!-- 5. ACTIVE GAME SCREEN -->
+  <div class="app-card hidden" id="gameScreen">
+    <div class="top-bar">
+      <span id="roundLabel">Round 1 of 20</span>
+      <span id="revealedPtsLabel">Revealed: 0 pts</span>
     </div>
 
-    <div id="screen-lobby" class="hidden">
-      <h2>Host Control Lobby</h2>
-      <p>ROOM CODE: <strong id="lobby-code" style="font-size:1.8rem; color:#fca311;">----</strong></p>
-      <div id="lobby-players">Connected Players (0)</div>
-      <button class="btn-outline" onclick="copyInvite()">📋 Copy WhatsApp Invite Message</button>
-      <button class="btn-green" onclick="startGame()">🚀 START SEASON 1 — ROUND 1</button>
+    <div class="question-banner">
+      <h3 id="questionHeading">Loading question...</h3>
     </div>
 
-    <div id="screen-join" class="hidden">
-      <h2>Join Family Room</h2>
-      <input id="join-code" maxlength="4" placeholder="4-Letter Room Code (e.g. ABCD)" style="text-transform:uppercase" />
-      <p style="margin-bottom:4px; font-size:0.9rem; color:#ccc;">Tap your name below, or edit/type your preferred nickname:</p>
-      <div id="preset-names" style="margin-bottom:8px;"></div>
-      <input id="join-name" placeholder="Your Name or Preferred Nickname" />
-      <button class="btn-gold" onclick="joinRoom()">Join Live Game</button>
+    <div class="strikes-row">
+      <div class="strike-slot" id="st1">X</div>
+      <div class="strike-slot" id="st2">X</div>
+      <div class="strike-slot" id="st3">X</div>
     </div>
 
-    <div id="screen-wait" class="hidden">
-      <h2>You're In! 🎉</h2>
-      <p id="wait-msg">Waiting for the Host to start Round 1...</p>
+    <!-- Answer Board -->
+    <div class="board" id="boardContainer"></div>
+
+    <!-- Live Buzzer Status & Automatic Countdown -->
+    <div class="buzzer-status" id="buzzerStatusText">Buzzers are OPEN!</div>
+    <div class="timer-pill hidden" id="turnTimerBadge">⏱ 15s left to answer</div>
+
+    <!-- Temporary Lockout Notice while active player types -->
+    <div class="lockout-banner hidden" id="lockoutBox">
+      🔒 WAIT YOUR TURN! <span id="lockedByName">Someone</span> buzzed in first and has 15s to type...
     </div>
 
-    <div id="screen-game" class="hidden">
-      <div style="display:flex; justify-content:space-between; font-size:0.9rem; color:#fca311;">
-        <span id="round-label">Round 1 of 20</span>
-        <span id="pot-label">Revealed: 0 pts</span>
+    <!-- Round-Wide Lockout Notice after player has already used their turn in this round -->
+    <div class="round-done-banner hidden" id="alreadyBuzzedBox">
+      ✅ You already took your turn in this round! Other family members can now buzz in for the remaining answers.
+    </div>
+
+    <!-- Player Buzzer Button -->
+    <button class="huge-buzzer" id="buzzButton" onclick="pressBuzzer()">🚨 BUZZ IN TO TYPE!</button>
+
+    <!-- Active Turn Typing Box -->
+    <div class="hidden" id="answerInputBox">
+      <p style="color:#fde047; font-weight:800; margin-bottom:8px;">⚡ YOUR TURN! Type Your Answer Before Time Runs Out:</p>
+      <input type="text" id="oneWordInput" placeholder="Type answer here..." autocomplete="off" />
+      <button class="btn btn-green" onclick="submitTypedAnswer()">✅ Submit Answer</button>
+    </div>
+
+    <!-- Optional Override Controls -->
+    <div class="hidden" id="hostGameControls">
+      <p style="font-size:0.8rem; color:#93c5fd; margin-bottom:6px;">Auto-Pilot Active (Optional overrides):</p>
+      <div class="host-grid">
+        <button class="btn btn-purple" onclick="toggleMusic()">🎵 Music On/Off</button>
+        <button class="btn btn-gold" onclick="hostNextRound()">⏭ Skip to Next Round</button>
       </div>
-      <h3 id="question-text">Loading question...</h3>
-      <div class="strikes" id="strikes-box"></div>
-      <div id="last-guess-msg" class="feedback-banner hidden"></div>
-      <div class="board" id="answers-board"></div>
-
-      <div id="buzzer-status" class="buzzer-banner">Buzzers are OPEN!</div>
-      <button id="btn-buzz" class="btn-red" onclick="buzzIn()">🚨 BUZZ IN TO TYPE!</button>
-
-      <div id="typing-box" class="guess-box hidden">
-        <p style="margin:0 0 6px; color:#fca311; font-weight:bold;">⚡ YOUR TURN! Type a 1-Word Answer:</p>
-        <input id="answer-input" placeholder="Type 1 word here..." autocomplete="off" />
-        <button class="btn-green" onclick="submitTypedAnswer()">✅ Submit Answer</button>
-      </div>
-
-      <div id="scoreboard" style="margin-top:16px; text-align:left;"></div>
-
-      <div id="host-controls" class="hidden" style="margin-top:20px; border-top:1px solid #3a506b; padding-top:12px;">
-        <p style="font-size:0.85rem; color:#aaa;">Host Controls (Tap any slot above to manually reveal):</p>
-        <button class="btn-blue" onclick="unlockBuzzers()">🔓 Unlock Buzzers</button>
-        <button class="btn-outline" onclick="addStrike()">❌ Add Manual Strike</button>
-        <button class="btn-green" onclick="nextRound()">➡️ Next Round</button>
-      </div>
     </div>
 
-    <div id="screen-finale" class="hidden">
-      <h1>🏆 SEASON 1 CHAMPION! 🏆</h1>
-      <div id="final-scores"></div>
-      <button class="btn-gold" onclick="location.reload()">🔄 Start New Game</button>
+    <!-- Live Family Scoreboard -->
+    <div class="leaderboard">
+      <div class="leaderboard-title">
+        🏆 FAMILY LEADERBOARD (✅ = Already Buzzed This Round)
+        <button class="rename-link" onclick="promptNicknameChange()">✏️ Edit Nickname</button>
+      </div>
+      <div id="scoreboardList"></div>
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getDatabase, ref, set, get, update, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+  <!-- 6. CHAMPION SCREEN -->
+  <div class="app-card hidden" id="championScreen">
+    <h1>🏆 SEASON 1 CHAMPION! 🏆</h1>
+    <p class="subtitle" id="winnerAnnouncement" style="font-size:1.2rem; color:#4ade80; margin-top:10px;"></p>
+    <div class="leaderboard" style="margin-bottom:18px;">
+      <div class="leaderboard-title">FINAL SEASON 1 STANDINGS</div>
+      <div id="finalScoreboardList"></div>
+    </div>
+    <button class="btn btn-gold" onclick="location.reload()">🔄 Start New Game</button>
+  </div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBXQvK-xR7--b5XuyFfqT190-tw75ZXgKY",
-      authDomain: "jerome-okoli-family-feud.firebaseapp.com",
-      databaseURL: "https://jerome-okoli-family-feud-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "jerome-okoli-family-feud",
-      storageBucket: "jerome-okoli-family-feud.firebasestorage.app",
-      messagingSenderId: "30829471031",
-      appId: "1:30829471031:web:c8b36fa4a76c090a94e6b2",
-      measurementId: "G-DSSZJZ182T"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    const FAMILY_NAMES = ["Ifeanyi", "Queenjane", "Onyeka", "Chikodi", "Ogoma", "Junior"];
-    const QUESTIONS = [
+  <script>
+    /* =========================================================================
+       20 CUSTOMIZED ROUNDS (OFE ONUGBU, MAMA G, CATHOLIC CHURCH, NOLLYWOOD & MUSIC)
+       ========================================================================= */
+    const ROUNDS_DATA = [
       {
-        q: "1. Name something Nigerians keep in a 'bag inside a bag' in the kitchen. (1 word)",
+        q: "Round 1: Name a food you always find at a Nigerian family party!",
         answers: [
-          { text: "Nylons", alt: ["nylon", "polythene", "bags"], pts: 42 },
-          { text: "Plates", alt: ["plate", "takeaway"], pts: 28 },
-          { text: "Wrappers", alt: ["wrapper"], pts: 15 },
-          { text: "Rubberbands", alt: ["rubberband", "bands"], pts: 10 },
-          { text: "Sachets", alt: ["sachet", "purewater"], pts: 5 }
+          { word: "JOLLOF", aliases: ["RICE", "JOLLOF"], pts: 42 },
+          { word: "CHOPS", aliases: ["SMALLCHOPS", "PUFFPUFF", "SAMOSA", "CHOPS"], pts: 24 },
+          { word: "CHICKEN", aliases: ["MEAT", "TURKEY", "BEEF", "CHICKEN"], pts: 16 },
+          { word: "SALAD", aliases: ["COLESLAW", "SALAD"], pts: 11 },
+          { word: "MOIMOI", aliases: ["MOI", "MOIMOI"], pts: 7 }
         ]
       },
       {
-        q: "2. Name something people secretly pack from a Nigerian party (Owambe) to take home. (1 word)",
+        q: "Round 2: Name something people blame when NEPA takes the light!",
         answers: [
-          { text: "Food", alt: ["jollof", "rice"], pts: 42 },
-          { text: "Meat", alt: ["chicken", "beef", "fish"], pts: 28 },
-          { text: "Drinks", alt: ["drink", "water", "malt"], pts: 15 },
-          { text: "Souvenirs", alt: ["souvenir", "gifts", "bowls"], pts: 10 },
-          { text: "Cake", alt: ["smallchops"], pts: 5 }
+          { word: "RAIN", aliases: ["STORM", "WIND", "RAIN"], pts: 38 },
+          { word: "TRANSFORMER", aliases: ["FUSE", "POLE", "TRANSFORMER"], pts: 25 },
+          { word: "NEIGHBOR", aliases: ["NEIGHBOUR", "AC", "NEIGHBOR"], pts: 18 },
+          { word: "GOVERNMENT", aliases: ["DISCO", "NEPA", "PHCN", "GOVERNMENT"], pts: 12 },
+          { word: "BILL", aliases: ["DEBT", "METER", "BILL"], pts: 7 }
         ]
       },
       {
-        q: "3. Name a 1-word reason a parent turns off the generator at night.",
+        q: "Round 3: Name something kept inside a butter container in a Nigerian fridge!",
         answers: [
-          { text: "Fuel", alt: ["petrol", "diesel"], pts: 40 },
-          { text: "Sleep", alt: ["sleeping", "bedtime"], pts: 25 },
-          { text: "Charging", alt: ["charge", "phones"], pts: 20 },
-          { text: "NEPA", alt: ["light", "power"], pts: 15 }
+          { word: "SOUP", aliases: ["EGUSI", "OKRO", "SOUP"], pts: 46 },
+          { word: "STEW", aliases: ["TOMATO", "SAUCE", "STEW"], pts: 24 },
+          { word: "PEPPER", aliases: ["ATARO", "HABANERO", "PEPPER"], pts: 15 },
+          { word: "BEANS", aliases: ["RICE", "LEFTOVERS", "BEANS"], pts: 9 },
+          { word: "MEAT", aliases: ["FISH", "CHICKEN", "MEAT"], pts: 6 }
         ]
       },
       {
-        q: "4. Name a soup always found at a Nigerian Anambra wedding. (1 word)",
+        q: "Round 4: Name a soup you always see at an Anambra traditional wedding!",
         answers: [
-          { text: "Onugbu", alt: ["bitterleaf"], pts: 40 },
-          { text: "Nsala", alt: ["ofeonsala", "ofensala", "whitesoup"], pts: 28 },
-          { text: "Egusi", alt: [], pts: 16 },
-          { text: "Ora", alt: ["oha", "ofeora", "ofeoha"], pts: 10 },
-          { text: "Ogbono", alt: [], pts: 6 }
+          { word: "OFE ONUGBU", aliases: ["ONUGBU", "BITTERLEAF", "OFEONUGBU", "PFEONUGBU", "OFE", "PFE"], pts: 48 },
+          { word: "OFE NSALA", aliases: ["NSALA", "WHITESOUP", "OFENSALA"], pts: 22 },
+          { word: "OFE OHA", aliases: ["OHA", "ORA", "OFEOHA"], pts: 15 },
+          { word: "EGUSI", aliases: ["MELON", "EGUSI", "OFEEGUSI"], pts: 9 },
+          { word: "OGBONO", aliases: ["DRAW", "OGBONO", "OFEOGBONO"], pts: 6 }
         ]
       },
       {
-        q: "5. Name a famous Nollywood actor or actress. (1 word)",
+        q: "Round 5: Name something every Nigerian mom keeps inside her handbag!",
         answers: [
-          { text: "Edochie", alt: ["peteedochie", "pete", "yul"], pts: 35 },
-          { text: "Genevieve", alt: ["nnaji"], pts: 25 },
-          { text: "Funke", alt: ["akindele", "jenifa"], pts: 20 },
-          { text: "Osita", alt: ["pawpaw", "chinedu", "aki"], pts: 12 },
-          { text: "Kanayo", alt: ["oko"], pts: 8 }
+          { word: "MINT", aliases: ["SWEET", "SWEETS", "CANDY", "TOMTOM", "MINT"], pts: 35 },
+          { word: "TISSUE", aliases: ["HANDKERCHIEF", "WIPES", "NAPKIN", "TISSUE"], pts: 26 },
+          { word: "PHONE", aliases: ["CHARGER", "PHONE"], pts: 18 },
+          { word: "MONEY", aliases: ["CASH", "ENVELOPE", "NAIRA", "MONEY"], pts: 13 },
+          { word: "PEN", aliases: ["BIRO", "NOTEBOOK", "PEN"], pts: 8 }
         ]
       },
       {
-        q: "6. Name something you always see or use inside a Catholic Church. (1 word)",
+        q: "Round 6: Name a career Nigerian parents always want for their children!",
         answers: [
-          { text: "Rosary", alt: ["chaplet"], pts: 40 },
-          { text: "Altar", alt: [], pts: 25 },
-          { text: "Holywater", alt: ["water"], pts: 15 },
-          { text: "Candles", alt: ["candle"], pts: 12 },
-          { text: "Crucifix", alt: ["cross"], pts: 8 }
+          { word: "DOCTOR", aliases: ["MEDICINE", "SURGEON", "DOCTOR"], pts: 48 },
+          { word: "ENGINEER", aliases: ["ENGINEERING", "ENGINEER"], pts: 22 },
+          { word: "LAWYER", aliases: ["LAW", "BARRISTER", "LAWYER"], pts: 16 },
+          { word: "ACCOUNTANT", aliases: ["BANKER", "FINANCE", "ACCOUNTANT"], pts: 8 },
+          { word: "PHARMACIST", aliases: ["NURSE", "PHARMACY", "PHARMACIST"], pts: 6 }
         ]
       },
       {
-        q: "7. Name a top Nigerian musician or Afrobeats superstar. (1 word)",
+        q: "Round 7: Name a snack or drink people buy in Lagos traffic!",
         answers: [
-          { text: "Burnaboy", alt: ["burna"], pts: 35 },
-          { text: "Wizkid", alt: ["wiz", "machala"], pts: 28 },
-          { text: "Davido", alt: ["obo"], pts: 22 },
-          { text: "Rema", alt: [], pts: 9 },
-          { text: "Asake", alt: [], pts: 6 }
+          { word: "GALA", aliases: ["SAUSAGE", "GALA"], pts: 43 },
+          { word: "WATER", aliases: ["PUREWATER", "BOTTLE", "WATER"], pts: 26 },
+          { word: "PLANTAIN", aliases: ["CHIPS", "PLANTAIN"], pts: 15 },
+          { word: "COKE", aliases: ["DRINK", "SODA", "FANTA", "LACASERA", "COKE"], pts: 10 },
+          { word: "GROUNDNUT", aliases: ["PEANUT", "CASHEW", "NUTS", "GROUNDNUT"], pts: 6 }
         ]
       },
       {
-        q: "8. Name a popular video or streaming app like Netflix or YouTube. (1 word)",
+        q: "Round 8: Name something that disappears fastest in a big family house!",
         answers: [
-          { text: "Netflix", alt: [], pts: 42 },
-          { text: "YouTube", alt: [], pts: 30 },
-          { text: "TikTok", alt: [], pts: 14 },
-          { text: "Prime", alt: ["amazon", "primevideo"], pts: 8 },
-          { text: "Showmax", alt: [], pts: 6 }
+          { word: "MEAT", aliases: ["CHICKEN", "FISH", "BEEF", "MEAT"], pts: 40 },
+          { word: "CHARGER", aliases: ["CORD", "CABLE", "CHARGER"], pts: 25 },
+          { word: "BREAD", aliases: ["SNACKS", "BISCUIT", "BREAD"], pts: 16 },
+          { word: "MONEY", aliases: ["CHANGE", "CASH", "MONEY"], pts: 11 },
+          { word: "WATER", aliases: ["DRINKS", "JUICE", "WATER"], pts: 8 }
         ]
       },
       {
-        q: "9. Name a food that MUST be on the table at a Nigerian celebration. (1 word)",
+        q: "Round 9: Name something you always see or use during Catholic Mass!",
         answers: [
-          { text: "Jollof", alt: ["rice"], pts: 45 },
-          { text: "Chicken", alt: ["meat", "turkey"], pts: 25 },
-          { text: "Swallow", alt: ["fufu", "poundedyam", "eba"], pts: 15 },
-          { text: "Peppersoup", alt: [], pts: 10 },
-          { text: "Smallchops", alt: ["chinchin"], pts: 5 }
+          { word: "ROSARY", aliases: ["BEADS", "CHAPLET", "ROSARY"], pts: 42 },
+          { word: "BIBLE", aliases: ["MISSAL", "HYMNBOOK", "BIBLE"], pts: 24 },
+          { word: "COMMUNION", aliases: ["EUCHARIST", "HOST", "COMMUNION"], pts: 16 },
+          { word: "PRIEST", aliases: ["FATHER", "REVEREND", "ALTAR", "PRIEST"], pts: 11 },
+          { word: "OFFERING", aliases: ["COLLECTION", "ENVELOPE", "TITHES", "OFFERING"], pts: 7 }
         ]
       },
       {
-        q: "10. Name what a Nigerian mother blames when you say you have a headache. (1 word)",
+        q: "Round 10: Name a famous Nigerian Afrobeats artist!",
         answers: [
-          { text: "Phone", alt: ["screen"], pts: 44 },
-          { text: "Hunger", alt: ["food", "fasting"], pts: 24 },
-          { text: "Malaria", alt: ["typhoid"], pts: 17 },
-          { text: "Sleep", alt: ["rest"], pts: 10 },
-          { text: "Stress", alt: ["sun"], pts: 5 }
+          { word: "BURNA", aliases: ["BURNABOY", "DAMINI", "BURNA"], pts: 36 },
+          { word: "WIZKID", aliases: ["BIGWIZ", "MACHALA", "AYO", "WIZKID"], pts: 28 },
+          { word: "DAVIDO", aliases: ["OBO", "DAVID", "DAVIDO"], pts: 20 },
+          { word: "REMA", aliases: ["TIWA", "TIWASAVAGE", "REMA"], pts: 9 },
+          { word: "ASAKE", aliases: ["OLAMIDE", "FLAVOUR", "ASAKE"], pts: 7 }
         ]
       },
       {
-        q: "11. Name what is inside an ice-cream container in a Nigerian freezer. (1 word)",
+        q: "Round 11: Name something you never lend out expecting to get back!",
         answers: [
-          { text: "Stew", alt: ["tomato"], pts: 40 },
-          { text: "Soup", alt: ["egusi", "ogbono"], pts: 30 },
-          { text: "Meat", alt: ["fish", "chicken"], pts: 15 },
-          { text: "Pepper", alt: [], pts: 10 },
-          { text: "Beans", alt: ["moimoi"], pts: 5 }
+          { word: "MONEY", aliases: ["CASH", "LOAN", "MONEY"], pts: 48 },
+          { word: "PEN", aliases: ["BIRO", "PEN"], pts: 21 },
+          { word: "CHARGER", aliases: ["EARPIECE", "CHARGER"], pts: 15 },
+          { word: "CLOTHES", aliases: ["SHIRT", "SHOES", "CLOTHES"], pts: 10 },
+          { word: "UMBRELLA", aliases: ["BOOK", "UMBRELLA"], pts: 6 }
         ]
       },
       {
-        q: "12. Name a topic aunties and uncles always ask about when they see you. (1 word)",
+        q: "Round 12: Name a popular Nigerian breakfast item!",
         answers: [
-          { text: "Marriage", alt: ["husband", "wife", "wedding"], pts: 42 },
-          { text: "Work", alt: ["job"], pts: 25 },
-          { text: "Money", alt: ["gift"], pts: 15 },
-          { text: "School", alt: ["studies", "exams"], pts: 12 },
-          { text: "Age", alt: ["growth"], pts: 6 }
+          { word: "BREAD", aliases: ["TEA", "EGG", "BREAD"], pts: 44 },
+          { word: "AKARA", aliases: ["PAP", "OGI", "AKARA"], pts: 24 },
+          { word: "YAM", aliases: ["FRIEDYAM", "YAM"], pts: 16 },
+          { word: "INDOMIE", aliases: ["NOODLES", "INDOMIE"], pts: 10 },
+          { word: "MOIMOI", aliases: ["CUSTARD", "MOIMOI"], pts: 6 }
         ]
       },
       {
-        q: "13. Name the first thing people do when NEPA restores light. (1 word)",
+        q: "Round 13: Name a classic Nollywood actor or actress everyone knows!",
         answers: [
-          { text: "Shout", alt: ["scream", "upnepa"], pts: 45 },
-          { text: "Charge", alt: ["plug", "phone"], pts: 25 },
-          { text: "Generator", alt: ["gen"], pts: 15 },
-          { text: "AC", alt: ["fan", "tv"], pts: 10 },
-          { text: "Iron", alt: ["ironing"], pts: 5 }
+          { word: "PETE EDOCHIE", aliases: ["PETE", "EDOCHIE", "PETEEDOCHIE"], pts: 40 },
+          { word: "GENEVIEVE", aliases: ["NNAJI", "GENNY", "GENEVIEVE", "GENEVIEVENNAJI"], pts: 24 },
+          { word: "AKI & PAWPAW", aliases: ["AKI", "PAWPAW", "CHINEDU", "OSITA", "AKIPAWPAW"], pts: 16 },
+          { word: "MAMA G", aliases: ["MAMAG", "PATIENCE", "OZOKWOR", "PATIENCEOZOKWOR"], pts: 12 },
+          { word: "KANAYO", aliases: ["OMOTOLA", "MERCY", "RAMSEY", "KANAYO"], pts: 8 }
         ]
       },
       {
-        q: "14. Name something you never want to run out of at a family party. (1 word)",
+        q: "Round 14: Name an animal you don't want to see inside your bedroom!",
         answers: [
-          { text: "Food", alt: ["rice", "meat"], pts: 38 },
-          { text: "Drinks", alt: ["water", "beer", "malt"], pts: 27 },
-          { text: "Fuel", alt: ["diesel", "petrol"], pts: 20 },
-          { text: "Chairs", alt: ["seats"], pts: 10 },
-          { text: "Takeaways", alt: ["plates"], pts: 5 }
+          { word: "SNAKE", aliases: ["PYTHON", "COBRA", "SNAKE"], pts: 41 },
+          { word: "COCKROACH", aliases: ["ROACH", "COCKROACH"], pts: 25 },
+          { word: "RAT", aliases: ["MOUSE", "RODENT", "RAT"], pts: 17 },
+          { word: "SPIDER", aliases: ["SCORPION", "SPIDER"], pts: 10 },
+          { word: "MOSQUITO", aliases: ["LIZARD", "GECKO", "MOSQUITO"], pts: 7 }
         ]
       },
       {
-        q: "15. Name an item that always disappears in a big family house. (1 word)",
+        q: "Round 15: Name something that happens in almost every classic Nollywood movie!",
         answers: [
-          { text: "Chargers", alt: ["charger", "cord"], pts: 43 },
-          { text: "Remote", alt: [], pts: 25 },
-          { text: "Spoons", alt: ["spoon", "forks"], pts: 15 },
-          { text: "Slippers", alt: ["slipper"], pts: 11 },
-          { text: "Comb", alt: ["brush"], pts: 6 }
+          { word: "JAZZ", aliases: ["JUJU", "CHARM", "WITCHCRAFT", "VILLAGE", "JAZZ"], pts: 42 },
+          { word: "POISON", aliases: ["POISONING", "DRINK", "FOOD", "POISON"], pts: 24 },
+          { word: "GHOST", aliases: ["SPIRIT", "RETURN", "GHOST"], pts: 15 },
+          { word: "IGWE", aliases: ["KING", "PALACE", "CHIEF", "IGWE"], pts: 11 },
+          { word: "CRYING", aliases: ["SLAP", "FIGHT", "DRAMA", "CRYING"], pts: 8 }
         ]
       },
       {
-        q: "16. Name a 1-word excuse people give in the family WhatsApp group.",
+        q: "Round 16: Name a word you always hear during Nigerian family prayers!",
         answers: [
-          { text: "Traffic", alt: ["goslow"], pts: 46 },
-          { text: "Network", alt: ["data"], pts: 24 },
-          { text: "Battery", alt: ["light"], pts: 15 },
-          { text: "Busy", alt: ["work"], pts: 10 },
-          { text: "Sleeping", alt: ["sleep"], pts: 5 }
+          { word: "AMEN", aliases: ["AMEN"], pts: 49 },
+          { word: "JESUS", aliases: ["GOD", "LORD", "CHRIST", "JESUS"], pts: 25 },
+          { word: "BLOOD", aliases: ["COVER", "FIRE", "BLOOD"], pts: 12 },
+          { word: "BLESSING", aliases: ["GRACE", "FAVOR", "FAVOUR", "BLESSING"], pts: 8 },
+          { word: "THANKS", aliases: ["THANK", "PRAISE", "THANKS"], pts: 6 }
         ]
       },
       {
-        q: "17. Name a popular snack or food bought in Lagos traffic. (1 word)",
+        q: "Round 17: Name a fruit commonly sold in wheelbarrows on Nigerian streets!",
         answers: [
-          { text: "Gala", alt: ["sausage"], pts: 48 },
-          { text: "Plantain", alt: ["chips"], pts: 22 },
-          { text: "Boli", alt: ["groundnut"], pts: 14 },
-          { text: "Popcorn", alt: [], pts: 10 },
-          { text: "Water", alt: ["lacasera"], pts: 6 }
+          { word: "WATERMELON", aliases: ["MELON", "WATERMELON"], pts: 36 },
+          { word: "PINEAPPLE", aliases: ["PINEAPPLE"], pts: 26 },
+          { word: "BANANA", aliases: ["BANANA"], pts: 18 },
+          { word: "ORANGE", aliases: ["ORANGES", "ORANGE"], pts: 12 },
+          { word: "PAWPAW", aliases: ["PAPAYA", "APPLE", "PAWPAW"], pts: 8 }
         ]
       },
       {
-        q: "18. Name something a sibling takes that starts an instant argument. (1 word)",
+        q: "Round 18: Name a Catholic sacrament or church society!",
         answers: [
-          { text: "Food", alt: ["meat", "snack"], pts: 40 },
-          { text: "Clothes", alt: ["shirt", "dress"], pts: 28 },
-          { text: "Charger", alt: ["phone"], pts: 16 },
-          { text: "Money", alt: ["cash"], pts: 10 },
-          { text: "Shoes", alt: ["slippers"], pts: 6 }
+          { word: "BAPTISM", aliases: ["CHRISTENING", "BAPTISM"], pts: 38 },
+          { word: "CONFIRMATION", aliases: ["CONFESSION", "PENANCE", "CONFIRMATION"], pts: 24 },
+          { word: "CWO", aliases: ["CMO", "CYON", "CHOIR", "CWO"], pts: 18 },
+          { word: "MATRIMONY", aliases: ["MARRIAGE", "WEDDING", "MATRIMONY"], pts: 12 },
+          { word: "KNIGHTS", aliases: ["LEGION", "STJUDE", "SACREDHEART", "KNIGHTS"], pts: 8 }
         ]
       },
       {
-        q: "19. Name a classic Nigerian party souvenir item guests fight over. (1 word)",
+        q: "Round 19: Name a famous Nigerian Highlife or Igbo music legend!",
         answers: [
-          { text: "Bowls", alt: ["bowl", "buckets", "plastic"], pts: 42 },
-          { text: "Fans", alt: ["handfan", "jotters"], pts: 24 },
-          { text: "Mugs", alt: ["cups"], pts: 16 },
-          { text: "Umbrellas", alt: ["umbrella"], pts: 12 },
-          { text: "Flasks", alt: ["flask"], pts: 6 }
+          { word: "OSADEBE", aliases: ["OSITA", "STEPHEN", "OSADEBE"], pts: 44 },
+          { word: "FLAVOUR", aliases: ["IJEL", "NABANIA", "FLAVOUR"], pts: 24 },
+          { word: "OLIVER", aliases: ["DECOQUE", "OLIVERDECOQUE", "OLIVER"], pts: 16 },
+          { word: "PHYNO", aliases: ["EZEGE", "PHYNO"], pts: 9 },
+          { word: "ONYEKA", aliases: ["ONWENU", "BRIGHT", "CHIMEZIE", "ONYEKA"], pts: 7 }
         ]
       },
       {
-        q: "20. FINAL ROUND: Name a New Year's resolution broken before January ends. (1 word)",
+        q: "Round 20: Name something that makes the whole family laugh at a reunion!",
         answers: [
-          { text: "Saving", alt: ["savings", "money", "budget"], pts: 40 },
-          { text: "Gym", alt: ["exercise", "workout", "weight"], pts: 28 },
-          { text: "Dieting", alt: ["diet", "food"], pts: 15 },
-          { text: "Sleeping", alt: ["sleep"], pts: 11 },
-          { text: "Reading", alt: ["books"], pts: 6 }
+          { word: "STORIES", aliases: ["CHILDHOOD", "THROWBACK", "STORIES"], pts: 38 },
+          { word: "PHOTOS", aliases: ["PICTURES", "ALBUM", "VIDEOS", "PHOTOS"], pts: 26 },
+          { word: "JOKES", aliases: ["UNCLE", "AUNTY", "COMEDY", "JOKES"], pts: 18 },
+          { word: "DANCING", aliases: ["DANCE", "MUSIC", "DANCING"], pts: 11 },
+          { word: "IMITATION", aliases: ["MIMIC", "ACTING", "IMITATION"], pts: 7 }
         ]
       }
     ];
 
-    let roomCode = "";
-    let myName = "";
-    let isHost = false;
-    let currentState = null;
+    /* =========================================================================
+       BUILT-IN SOUND EFFECTS & THEME MUSIC (WEB AUDIO API)
+       ========================================================================= */
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let musicTimer = null;
+    let musicPlaying = false;
 
-    const cleanWord = (str) => str.toLowerCase().replace(/[^a-z0-9]/g, "");
+    function unlockAudio() {
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
 
-    const presetDiv = document.getElementById("preset-names");
-    FAMILY_NAMES.forEach(name => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "pill";
-      b.style.width = "auto";
-      b.textContent = name;
-      b.onclick = () => {
-        const input = document.getElementById("join-name");
-        input.value = name;
-        input.focus();
-      };
-      presetDiv.appendChild(b);
-    });
+    function playTone(freq, type, duration, delay = 0, vol = 0.25) {
+      unlockAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
 
-    window.showScreen = (id) => {
-      ["screen-home", "screen-lobby", "screen-join", "screen-wait", "screen-game", "screen-finale"].forEach(s => {
-        document.getElementById(s).classList.add("hidden");
-      });
-      document.getElementById(id).classList.remove("hidden");
-    };
+    function triggerBuzzerSound() {
+      playTone(145, 'sawtooth', 0.45, 0, 0.38);
+      playTone(152, 'square', 0.45, 0, 0.28);
+    }
 
-    window.createRoom = async () => {
-      isHost = true;
-      roomCode = Math.random().toString(36).substring(2, 6).toUpperCase();
-      document.getElementById("lobby-code").textContent = roomCode;
-      showScreen("screen-lobby");
+    function playCorrectDing() {
+      playTone(587.33, 'triangle', 0.2, 0, 0.32);
+      playTone(880.00, 'sine', 0.65, 0.1, 0.38);
+    }
 
-      await set(ref(db, `rooms/${roomCode}`), {
-        status: "lobby",
-        round: 0,
-        strikes: 0,
-        revealed: [],
-        buzzedBy: "",
-        lastBuzzer: "",
-        lastMsg: "",
-        players: {}
-      });
-      listenToRoom();
-    };
+    function triggerStrikeEffect() {
+      playTone(92, 'sawtooth', 0.65, 0, 0.45);
+      playTone(99, 'sawtooth', 0.65, 0, 0.45);
+      const ov = document.getElementById('strikeOverlay');
+      ov.style.display = 'flex';
+      setTimeout(() => { ov.style.display = 'none'; }, 850);
+    }
 
-    window.copyInvite = () => {
-      const msg = `Join Jerome Okoli Family Feud — Season 1!\nLink: ${window.location.href}\nRoom Code: ${roomCode}`;
-      navigator.clipboard.writeText(msg);
-      alert("Invite copied! Paste it into your family WhatsApp group.");
-    };
-
-    window.joinRoom = async () => {
-      roomCode = document.getElementById("join-code").value.trim().toUpperCase();
-      myName = document.getElementById("join-name").value.trim().replace(/[.#$/[\]]/g, "");
-      if (!roomCode || !myName) return alert("Enter room code and your name or nickname.");
-
-      const snap = await get(ref(db, `rooms/${roomCode}`));
-      if (!snap.exists()) return alert("Room not found! Check the 4-letter code.");
-
-      await update(ref(db, `rooms/${roomCode}/players/${myName}`), { score: 0 });
-      document.getElementById("wait-msg").textContent = `Connected as ${myName}. Waiting for Host...`;
-      showScreen("screen-wait");
-      listenToRoom();
-    };
-
-    window.startGame = () => {
-      update(ref(db, `rooms/${roomCode}`), { status: "playing", round: 0, strikes: 0, revealed: [], buzzedBy: "", lastBuzzer: "", lastMsg: "" });
-    };
-
-    window.buzzIn = () => {
-      const playerCount = Object.keys(currentState.players || {}).length;
-      if (isHost || currentState.buzzedBy) return;
-      if (playerCount > 1 && currentState.lastBuzzer === myName) return;
-      update(ref(db, `rooms/${roomCode}`), { buzzedBy: myName });
-    };
-
-    window.submitTypedAnswer = () => {
-      const rawGuess = document.getElementById("answer-input").value.trim();
-      if (!rawGuess) return;
-      document.getElementById("answer-input").value = "";
-
-      const guess = cleanWord(rawGuess);
-      const qObj = QUESTIONS[currentState.round];
-      const rev = currentState.revealed || [];
-
-      const matchIdx = qObj.answers.findIndex((a, idx) => {
-        if (rev.includes(idx)) return false;
-        if (cleanWord(a.text) === guess) return true;
-        return (a.alt || []).some(altWord => cleanWord(altWord) === guess);
-      });
-
-      const updates = { buzzedBy: "", lastBuzzer: myName };
-
-      if (matchIdx !== -1) {
-        const pts = qObj.answers[matchIdx].pts;
-        updates.revealed = [...rev, matchIdx];
-        updates[`players/${myName}/score`] = (currentState.players?.[myName]?.score || 0) + pts;
-        updates.lastMsg = `✅ ${myName} guessed "${qObj.answers[matchIdx].text}" (+${pts} pts)!`;
-      } else {
-        const nextStrikes = Math.min(3, (currentState.strikes || 0) + 1);
-        updates.strikes = nextStrikes;
-        updates.lastMsg = `❌ ${myName} guessed "${rawGuess}" — Not on the board!`;
+    function toggleMusic() {
+      unlockAudio();
+      if (musicPlaying) {
+        clearInterval(musicTimer);
+        musicPlaying = false;
+        updateMusicLabels("🎵 Theme Music");
+        return;
       }
-      update(ref(db, `rooms/${roomCode}`), updates);
+      musicPlaying = true;
+      updateMusicLabels("⏸ Stop Music");
+      const melody = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
+      let step = 0;
+      musicTimer = setInterval(() => {
+        playTone(melody[step % melody.length], 'triangle', 0.22, 0, 0.13);
+        if (step % 2 === 0) playTone(130.81, 'sine', 0.2, 0, 0.14);
+        step++;
+      }, 260);
+    }
+
+    function updateMusicLabels(text) {
+      ['musicBtnLanding', 'musicBtnLobby'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      });
+    }
+
+    /* =========================================================================
+       100% AUTOMATED MULTIPLAYER ENGINE
+       - 1st player buzzes in -> locks out all others -> types answer
+       - After answering (or timeout) -> buzzer reopens ONLY for players who haven't
+         buzzed yet in this round!
+       - Once all connected players have taken their turn in the round (or 3 strikes
+         or all 5 answers revealed) -> system automatically advances to next round!
+       ========================================================================= */
+    const MAX_PLAYERS = 6;
+    const ANSWER_TIME_LIMIT = 15;
+    let isRoomCreator = false;
+    let myId = "";
+    let myName = "Player 1";
+    let roomCode = "";
+    let peer = null;
+    let connections = [];
+    let hostConn = null;
+    let autoTurnInterval = null;
+    let autoAdvanceTimeout = null;
+
+    let gameState = {
+      roundIdx: 0,
+      revealed: [false, false, false, false, false],
+      strikes: 0,
+      buzzedPlayerId: null,
+      buzzedPlayerName: null,
+      buzzedThisRound: [], // Tracks every player ID who already took a turn in current round
+      secondsLeft: 0,
+      roundTransitioning: false,
+      players: {} // { playerId: { name: "Nickname", score: 0 } }
     };
 
-    window.unlockBuzzers = () => {
-      update(ref(db, `rooms/${roomCode}`), { buzzedBy: "", lastBuzzer: "" });
-    };
+    function showOnly(screenId) {
+      ['landingScreen', 'hostLobbyScreen', 'joinScreen', 'waitingScreen', 'gameScreen', 'championScreen']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(screenId).classList.remove('hidden');
+    }
 
-    window.addStrike = () => {
-      const next = Math.min(3, (currentState.strikes || 0) + 1);
-      update(ref(db, `rooms/${roomCode}`), { strikes: next });
-    };
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let code = "";
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
 
-    window.toggleSlot = (idx) => {
-      if (!isHost) return;
-      const rev = currentState.revealed || [];
-      const updated = rev.includes(idx) ? rev.filter(i => i !== idx) : [...rev, idx];
-      update(ref(db, `rooms/${roomCode}`), { revealed: updated });
-    };
+    /* --- ROOM CREATOR (PLAYER 1) FLOW --- */
+    function startHostLobby() {
+      unlockAudio();
+      isRoomCreator = true;
+      myId = "P_CREATOR";
+      myName = "Jerome";
+      roomCode = generateRoomCode();
+      document.getElementById('displayRoomCode').textContent = roomCode;
+      gameState.players[myId] = { name: myName, score: 0 };
+      updateLobbyPlayers();
+      showOnly('hostLobbyScreen');
 
-    window.nextRound = () => {
-      if (currentState.round + 1 >= QUESTIONS.length) {
-        update(ref(db, `rooms/${roomCode}`), { status: "finale" });
-      } else {
-        update(ref(db, `rooms/${roomCode}`), {
-          round: currentState.round + 1,
-          strikes: 0,
-          revealed: [],
-          buzzedBy: "",
-          lastBuzzer: "",
-          lastMsg: ""
+      document.getElementById('creatorNicknameInput').addEventListener('input', e => {
+        const val = e.target.value.trim().slice(0, 18) || "Player 1";
+        myName = val;
+        gameState.players[myId].name = myName;
+        updateLobbyPlayers();
+        broadcastState('SYNC');
+      });
+
+      if (typeof Peer !== 'undefined') {
+        peer = new Peer('JOFF-' + roomCode);
+        peer.on('connection', conn => {
+          connections.push(conn);
+          conn.on('data', data => handleRoomEngineReceive(conn, data));
+          conn.on('close', () => {
+            connections = connections.filter(c => c !== conn);
+          });
         });
       }
-    };
+    }
 
-    function listenToRoom() {
-      onValue(ref(db, `rooms/${roomCode}`), (snap) => {
-        const data = snap.val();
-        if (!data) return;
-        currentState = data;
-        const playerList = Object.keys(data.players || {});
+    function copyWhatsAppInvite() {
+      const url = window.location.href;
+      const msg = `🎉 Join *JEROME OKOLI FAMILY FEUD — SEASON 1*!
 
-        if (data.status === "lobby" && isHost) {
-          document.getElementById("lobby-players").innerHTML =
-            `Connected Players (${playerList.length}):<br>` + playerList.map(p => `<span class="pill">${p}</span>`).join("");
-        }
+1. Open: ${url}
+2. Tap *Join Family Room*
+3. Enter Room Code: *${roomCode}*
+4. Type your nickname (6 family players, 1 turn per player per round)!`;
+      navigator.clipboard.writeText(msg).then(() => {
+        alert("WhatsApp invite copied! Paste it in your family group chat.");
+      }).catch(() => {
+        alert("Room Code: " + roomCode + "
+Share link: " + url);
+      });
+    }
 
-        if (data.status === "playing") {
-          showScreen("screen-game");
-          if (isHost) document.getElementById("host-controls").classList.remove("hidden");
+    function hostStartGame() {
+      unlockAudio();
+      loadRoundState(0);
+      showOnly('gameScreen');
+      document.getElementById('hostGameControls').classList.remove('hidden');
+      broadcastState('START_GAME');
+    }
 
-          const qObj = QUESTIONS[data.round];
-          const rev = data.revealed || [];
-          const pot = rev.reduce((sum, idx) => sum + qObj.answers[idx].pts, 0);
+    function loadRoundState(idx) {
+      clearTurnTimer();
+      gameState.roundIdx = idx;
+      gameState.revealed = ROUNDS_DATA[idx].answers.map(() => false);
+      gameState.strikes = 0;
+      gameState.buzzedPlayerId = null;
+      gameState.buzzedPlayerName = null;
+      gameState.buzzedThisRound = []; // Reset round turn tracker for the new round
+      gameState.secondsLeft = 0;
+      gameState.roundTransitioning = false;
+      renderGameUI();
+    }
 
-          document.getElementById("round-label").textContent = `Round ${data.round + 1} of ${QUESTIONS.length}`;
-          document.getElementById("pot-label").textContent = `Revealed: ${pot} pts`;
-          document.getElementById("question-text").textContent = qObj.q;
-          document.getElementById("strikes-box").textContent = "❌ ".repeat(data.strikes || 0);
-
-          const msgBox = document.getElementById("last-guess-msg");
-          if (data.lastMsg) {
-            msgBox.textContent = data.lastMsg;
-            msgBox.classList.remove("hidden");
-          } else {
-            msgBox.classList.add("hidden");
-          }
-
-          const board = document.getElementById("answers-board");
-          board.innerHTML = "";
-          qObj.answers.forEach((ans, idx) => {
-            const isShown = rev.includes(idx);
-            const div = document.createElement("div");
-            div.className = "slot" + (isShown ? " revealed" : "");
-            div.innerHTML = isShown ? `<span>${idx + 1}. ${ans.text}</span><span>${ans.pts}</span>` : `<span>${idx + 1}</span><span>?</span>`;
-            div.onclick = () => toggleSlot(idx);
-            board.appendChild(div);
-          });
-
-          const buzzStat = document.getElementById("buzzer-status");
-          const buzzBtn = document.getElementById("btn-buzz");
-          const typeBox = document.getElementById("typing-box");
-
-          if (data.buzzedBy) {
-            buzzStat.textContent = `🚨 ${data.buzzedBy} BUZZED IN — Typing answer...`;
-            buzzBtn.classList.add("hidden");
-            if (!isHost && data.buzzedBy === myName) {
-              typeBox.classList.remove("hidden");
-              document.getElementById("answer-input").focus();
-            } else {
-              typeBox.classList.add("hidden");
-            }
-          } else {
-            typeBox.classList.add("hidden");
-            const isBlockedFromDoubleBuzz = playerList.length > 1 && data.lastBuzzer === myName;
-
-            if (isHost) {
-              buzzStat.textContent = "Buzzers are OPEN for players!";
-              buzzBtn.classList.add("hidden");
-            } else if (isBlockedFromDoubleBuzz) {
-              buzzStat.textContent = `⏳ You just answered! Waiting for someone else to buzz in...`;
-              buzzBtn.classList.add("hidden");
-            } else {
-              buzzStat.textContent = "Buzzers are OPEN! Smash BUZZ IN to type!";
-              buzzBtn.classList.remove("hidden");
-            }
-          }
-
-          const sb = document.getElementById("scoreboard");
-          sb.innerHTML = "<strong>Live Scoreboard:</strong><br>";
-          playerList.forEach(p => {
-            sb.innerHTML += `<span class="pill">${p}: ${data.players[p].score || 0} pts</span>`;
-          });
-        }
-
-        if (data.status === "finale") {
-          showScreen("screen-finale");
-          const sorted = playerList.sort((a, b) => (data.players[b].score || 0) - (data.players[a].score || 0));
-          document.getElementById("final-scores").innerHTML = sorted.map((p, i) =>
-            `<p style="font-size:1.2rem;">#${i + 1} <strong>${p}</strong> — ${data.players[p].score || 0} pts</p>`
-          ).join("");
+    function broadcastState(eventType = 'SYNC') {
+      connections.forEach(conn => {
+        if (conn.open) {
+          conn.send({ type: eventType, state: gameState });
         }
       });
+    }
+
+    /* --- AUTOMATIC LOCKOUT & TURN-ROTATION ENGINE --- */
+    function handleRoomEngineReceive(conn, data) {
+      if (data.type === 'JOIN') {
+        const pid = data.id;
+        const pName = (data.name || "Player").trim().slice(0, 18);
+        const currentCount = Object.keys(gameState.players).length;
+
+        if (!(pid in gameState.players) && currentCount >= MAX_PLAYERS) {
+          conn.send({ type: 'ROOM_FULL' });
+          return;
+        }
+
+        if (!(pid in gameState.players)) {
+          gameState.players[pid] = { name: pName, score: 0 };
+        } else {
+          gameState.players[pid].name = pName;
+        }
+        updateLobbyPlayers();
+        broadcastState('SYNC');
+      } else if (data.type === 'RENAME') {
+        const pid = data.id;
+        const newName = (data.name || "").trim().slice(0, 18);
+        if (pid in gameState.players && newName) {
+          gameState.players[pid].name = newName;
+          if (gameState.buzzedPlayerId === pid) {
+            gameState.buzzedPlayerName = newName;
+          }
+          updateLobbyPlayers();
+          renderGameUI();
+          broadcastState('SYNC');
+        }
+      } else if (data.type === 'BUZZ') {
+        processBuzzerAttempt(data.id, data.name);
+      } else if (data.type === 'ANSWER') {
+        if (gameState.buzzedPlayerId === data.id) {
+          evaluateAnswer(data.id, data.word, data.firstWord);
+        }
+      }
+    }
+
+    function processBuzzerAttempt(playerId, fallbackName) {
+      // Block if someone is currently typing, round is transitioning, OR this player already buzzed in this round
+      if (
+        gameState.buzzedPlayerId ||
+        gameState.roundTransitioning ||
+        gameState.buzzedThisRound.includes(playerId)
+      ) {
+        return;
+      }
+
+      gameState.buzzedPlayerId = playerId;
+      gameState.buzzedPlayerName = (gameState.players[playerId] && gameState.players[playerId].name) || fallbackName;
+      gameState.buzzedThisRound.push(playerId); // Lock this player out from buzzing again in this round!
+      gameState.secondsLeft = ANSWER_TIME_LIMIT;
+
+      triggerBuzzerSound();
+      renderGameUI();
+      broadcastState('BUZZED');
+      startAutoTurnCountdown();
+    }
+
+    function startAutoTurnCountdown() {
+      clearTurnTimer();
+      autoTurnInterval = setInterval(() => {
+        if (!gameState.buzzedPlayerId) {
+          clearTurnTimer();
+          return;
+        }
+        gameState.secondsLeft--;
+        if (gameState.secondsLeft <= 0) {
+          // Time expired! Assign strike, keep this player locked out for this round, and open buzzer for others
+          clearTurnTimer();
+          gameState.buzzedPlayerId = null;
+          gameState.buzzedPlayerName = null;
+          recordAutomaticStrike();
+        } else {
+          renderGameUI();
+          broadcastState('SYNC');
+        }
+      }, 1000);
+    }
+
+    function clearTurnTimer() {
+      if (autoTurnInterval) {
+        clearInterval(autoTurnInterval);
+        autoTurnInterval = null;
+      }
+    }
+
+    function checkRoundCompletion() {
+      const allAnswersRevealed = gameState.revealed.every(Boolean);
+      const threeStrikesReached = gameState.strikes >= 3;
+      const allPlayersIds = Object.keys(gameState.players);
+      const everyoneHadTurn = allPlayersIds.length > 0 && allPlayersIds.every(id => gameState.buzzedThisRound.includes(id));
+
+      if (allAnswersRevealed || threeStrikesReached || everyoneHadTurn) {
+        triggerAutoRoundAdvance();
+      }
+    }
+
+    function recordAutomaticStrike() {
+      gameState.strikes++;
+      triggerStrikeEffect();
+      renderGameUI();
+      broadcastState('STRIKE');
+      checkRoundCompletion();
+    }
+
+    function triggerAutoRoundAdvance() {
+      if (gameState.roundTransitioning) return;
+      gameState.roundTransitioning = true;
+      gameState.revealed = ROUNDS_DATA[gameState.roundIdx].answers.map(() => true);
+      renderGameUI();
+      broadcastState('SYNC');
+
+      autoAdvanceTimeout = setTimeout(() => {
+        if (gameState.roundIdx < ROUNDS_DATA.length - 1) {
+          loadRoundState(gameState.roundIdx + 1);
+          broadcastState('SYNC');
+        } else {
+          showChampionScreen();
+          broadcastState('GAME_OVER');
+        }
+      }, 3800);
+    }
+
+    function updateLobbyPlayers() {
+      const entries = Object.values(gameState.players);
+      document.getElementById('playerCount').textContent = entries.length;
+      const list = document.getElementById('lobbyPlayerList');
+      list.innerHTML = entries.map(p => `<span class="chip">${p.name}</span>`).join('');
+    }
+
+    /* --- PLAYERS 2–6 JOIN FLOW --- */
+    function openJoinScreen() {
+      unlockAudio();
+      showOnly('joinScreen');
+    }
+
+    function selectPresetName(name) {
+      document.getElementById('playerNameInput').value = name;
+    }
+
+    function joinLiveGame() {
+      unlockAudio();
+      const codeInput = document.getElementById('joinRoomInput').value.trim().toUpperCase();
+      const nameInput = document.getElementById('playerNameInput').value.trim();
+      if (!codeInput || !nameInput) {
+        alert("Please enter the 4-letter Room Code and your chosen nickname!");
+        return;
+      }
+      myName = nameInput;
+      roomCode = codeInput;
+      myId = "P_" + Math.random().toString(36).substring(2, 9);
+
+      showOnly('waitingScreen');
+      document.getElementById('waitingText').textContent = `Connected as "${myName}". Waiting for Round 1 to begin...`;
+
+      peer = new Peer();
+      peer.on('open', () => {
+        hostConn = peer.connect('JOFF-' + roomCode);
+        hostConn.on('open', () => {
+          hostConn.send({ type: 'JOIN', id: myId, name: myName });
+        });
+        hostConn.on('data', msg => {
+          if (msg.type === 'ROOM_FULL') {
+            alert("Sorry! All 6 family player slots in this room are already full.");
+            showOnly('joinScreen');
+            return;
+          }
+          gameState = msg.state;
+          if (msg.type === 'START_GAME' || !document.getElementById('gameScreen').classList.contains('hidden')) {
+            showOnly('gameScreen');
+          }
+          if (msg.type === 'BUZZED') triggerBuzzerSound();
+          if (msg.type === 'CORRECT') playCorrectDing();
+          if (msg.type === 'STRIKE') triggerStrikeEffect();
+          if (msg.type === 'GAME_OVER') {
+            showChampionScreen();
+            return;
+          }
+          renderGameUI();
+        });
+      });
+    }
+
+    /* --- CHANGE NICKNAME AT ANY TIME --- */
+    function promptNicknameChange() {
+      const updated = prompt("Enter your new nickname:", myName);
+      if (!updated || !updated.trim()) return;
+      myName = updated.trim().slice(0, 18);
+
+      document.getElementById('waitingText').textContent = `Connected as "${myName}". Waiting for Round 1 to begin...`;
+
+      if (isRoomCreator) {
+        if (myId in gameState.players) {
+          gameState.players[myId].name = myName;
+          if (gameState.buzzedPlayerId === myId) gameState.buzzedPlayerName = myName;
+          updateLobbyPlayers();
+          renderGameUI();
+          broadcastState('SYNC');
+        }
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'RENAME', id: myId, name: myName });
+      }
+    }
+
+    /* --- PLAYER ACTIONS --- */
+    function pressBuzzer() {
+      unlockAudio();
+      if (
+        gameState.buzzedPlayerId ||
+        gameState.roundTransitioning ||
+        gameState.buzzedThisRound.includes(myId)
+      ) {
+        return;
+      }
+
+      if (isRoomCreator) {
+        processBuzzerAttempt(myId, myName);
+      } else if (hostConn && hostConn.open) {
+        document.getElementById('buzzButton').disabled = true;
+        hostConn.send({ type: 'BUZZ', id: myId, name: myName });
+      }
+    }
+
+    function submitTypedAnswer() {
+      const input = document.getElementById('oneWordInput');
+      const fullClean = input.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const firstWord = input.value.trim().split(/\s+/)[0].toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!fullClean) return;
+      input.value = '';
+
+      if (isRoomCreator) {
+        if (gameState.buzzedPlayerId === myId) {
+          evaluateAnswer(myId, fullClean, firstWord);
+        }
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'ANSWER', id: myId, word: fullClean, firstWord: firstWord });
+      }
+    }
+
+    function evaluateAnswer(playerId, guess, altFirstWord = "") {
+      clearTurnTimer();
+      const roundObj = ROUNDS_DATA[gameState.roundIdx];
+      let matchedIdx = -1;
+
+      roundObj.answers.forEach((ans, i) => {
+        const cleanDisplay = ans.word.replace(/[^A-Z0-9]/g, '');
+        if (
+          !gameState.revealed[i] &&
+          (cleanDisplay === guess ||
+            ans.aliases.includes(guess) ||
+            (altFirstWord && ans.aliases.includes(altFirstWord)))
+        ) {
+          matchedIdx = i;
+        }
+      });
+
+      if (matchedIdx !== -1) {
+        gameState.revealed[matchedIdx] = true;
+        const pts = roundObj.answers[matchedIdx].pts;
+        if (playerId in gameState.players) {
+          gameState.players[playerId].score += pts;
+        }
+        // Release active turn so remaining players (who haven't buzzed yet) can buzz in!
+        gameState.buzzedPlayerId = null;
+        gameState.buzzedPlayerName = null;
+        gameState.secondsLeft = 0;
+        playCorrectDing();
+        renderGameUI();
+        broadcastState('CORRECT');
+        checkRoundCompletion();
+      } else {
+        // Wrong answer: record strike and release active turn for remaining players
+        gameState.buzzedPlayerId = null;
+        gameState.buzzedPlayerName = null;
+        gameState.secondsLeft = 0;
+        recordAutomaticStrike();
+      }
+    }
+
+    function hostNextRound() {
+      if (!isRoomCreator) return;
+      if (autoAdvanceTimeout) clearTimeout(autoAdvanceTimeout);
+      if (gameState.roundIdx < ROUNDS_DATA.length - 1) {
+        loadRoundState(gameState.roundIdx + 1);
+        broadcastState('SYNC');
+      } else {
+        showChampionScreen();
+        broadcastState('GAME_OVER');
+      }
+    }
+
+    /* --- RENDER UI --- */
+    function renderGameUI() {
+      const rIdx = gameState.roundIdx;
+      const roundObj = ROUNDS_DATA[rIdx];
+
+      document.getElementById('roundLabel').textContent = `Round ${rIdx + 1} of ${ROUNDS_DATA.length}`;
+      document.getElementById('questionHeading').textContent = roundObj.q;
+
+      let revPts = 0;
+      roundObj.answers.forEach((a, i) => { if (gameState.revealed[i]) revPts += a.pts; });
+      document.getElementById('revealedPtsLabel').textContent = `Revealed: ${revPts} pts`;
+
+      for (let s = 1; s <= 3; s++) {
+        const el = document.getElementById('st' + s);
+        if (s <= gameState.strikes) el.classList.add('on');
+        else el.classList.remove('on');
+      }
+
+      const board = document.getElementById('boardContainer');
+      board.innerHTML = '';
+      roundObj.answers.forEach((ans, i) => {
+        const div = document.createElement('div');
+        div.className = 'slot' + (gameState.revealed[i] ? ' revealed' : '');
+        if (gameState.revealed[i]) {
+          div.innerHTML = `<span>${ans.word}</span><span class="slot-pts">${ans.pts}</span>`;
+        } else {
+          div.innerHTML = `<span style="opacity:0.35;">• • • • • • • •</span><span class="slot-num">${i + 1}</span>`;
+        }
+        board.appendChild(div);
+      });
+
+      // Automatic Buzzer, Countdown & Round Turn-Lockout UI
+      const statusText = document.getElementById('buzzerStatusText');
+      const timerBadge = document.getElementById('turnTimerBadge');
+      const lockoutBox = document.getElementById('lockoutBox');
+      const alreadyBuzzedBox = document.getElementById('alreadyBuzzedBox');
+      const lockedByName = document.getElementById('lockedByName');
+      const buzzBtn = document.getElementById('buzzButton');
+      const inputBox = document.getElementById('answerInputBox');
+
+      const iAlreadyBuzzedThisRound = gameState.buzzedThisRound.includes(myId);
+
+      if (gameState.roundTransitioning) {
+        statusText.textContent = "✨ Round Complete! Loading next round automatically...";
+        statusText.style.color = "#ffd700";
+        timerBadge.classList.add('hidden');
+        lockoutBox.classList.add('hidden');
+        alreadyBuzzedBox.classList.add('hidden');
+        buzzBtn.disabled = true;
+        buzzBtn.classList.remove('hidden');
+        inputBox.classList.add('hidden');
+      } else if (gameState.buzzedPlayerId === myId) {
+        // Active player's turn to type
+        statusText.textContent = "⚡ YOUR TURN! EVERYONE ELSE IS LOCKED OUT!";
+        statusText.style.color = "#fde047";
+        timerBadge.textContent = `⏱ ${gameState.secondsLeft}s left to answer`;
+        timerBadge.classList.remove('hidden');
+        lockoutBox.classList.add('hidden');
+        alreadyBuzzedBox.classList.add('hidden');
+        buzzBtn.disabled = true;
+        buzzBtn.classList.add('hidden');
+        inputBox.classList.remove('hidden');
+      } else if (gameState.buzzedPlayerId) {
+        // Someone else is currently typing
+        statusText.textContent = "🔒 BUZZERS TEMPORARILY LOCKED";
+        statusText.style.color = "#f87171";
+        timerBadge.textContent = `⏱ ${gameState.secondsLeft}s remaining`;
+        timerBadge.classList.remove('hidden');
+        lockedByName.textContent = gameState.buzzedPlayerName || "Another player";
+        lockoutBox.classList.remove('hidden');
+        alreadyBuzzedBox.classList.add('hidden');
+        buzzBtn.disabled = true;
+        buzzBtn.classList.remove('hidden');
+        inputBox.classList.add('hidden');
+      } else if (iAlreadyBuzzedThisRound) {
+        // Buzzers reopened for the round, but THIS player already used their 1 turn in this round
+        statusText.textContent = "🟢 Buzzers OPEN for remaining family members!";
+        statusText.style.color = "#60a5fa";
+        timerBadge.classList.add('hidden');
+        lockoutBox.classList.add('hidden');
+        alreadyBuzzedBox.classList.remove('hidden');
+        buzzBtn.disabled = true;
+        buzzBtn.classList.remove('hidden');
+        inputBox.classList.add('hidden');
+      } else {
+        // Buzzers open and THIS player hasn't buzzed yet in this round
+        statusText.textContent = "🚨 Buzzers are OPEN! Tap to take your turn!";
+        statusText.style.color = "#4ade80";
+        timerBadge.classList.add('hidden');
+        lockoutBox.classList.add('hidden');
+        alreadyBuzzedBox.classList.add('hidden');
+        buzzBtn.disabled = false;
+        buzzBtn.classList.remove('hidden');
+        inputBox.classList.add('hidden');
+      }
+
+      renderLeaderboard('scoreboardList');
+    }
+
+    function renderLeaderboard(containerId) {
+      const container = document.getElementById(containerId);
+      const entries = Object.entries(gameState.players).sort((a, b) => b[1].score - a[1].score);
+      container.innerHTML = entries.map(([pid, p], idx) => {
+        const doneTag = gameState.buzzedThisRound.includes(pid) ? " ✅" : "";
+        return `<div class="lb-row"><span>${idx + 1}. ${p.name}${doneTag}</span><span style="color:#ffd700;">${p.score} pts</span></div>`;
+      }).join('');
+    }
+
+    function showChampionScreen() {
+      showOnly('championScreen');
+      const sorted = Object.values(gameState.players).sort((a, b) => b.score - a.score);
+      if (sorted.length > 0) {
+        document.getElementById('winnerAnnouncement').textContent =
+          `Congratulations ${sorted[0].name} with ${sorted[0].score} points!`;
+      }
+      renderLeaderboard('finalScoreboardList');
+      playCorrectDing();
     }
   </script>
 </body>
